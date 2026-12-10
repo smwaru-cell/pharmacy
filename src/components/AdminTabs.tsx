@@ -1370,6 +1370,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
   const [conf, setConf] = useState('');
+  const [downloadingHtml, setDownloadingHtml] = useState(false);
 
   const handlePass = () => {
     if (onChangeAdminPass(cur, next, conf)) {
@@ -1385,6 +1386,39 @@ export const BackupTab: React.FC<BackupTabProps> = ({
     a.href = URL.createObjectURL(blob);
     a.download = `PHARMA_AND_DISPEN_Backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
+  };
+
+  const downloadStandaloneHtml = async () => {
+    setDownloadingHtml(true);
+    try {
+      const res = await fetch('/pharma-dispen-system.txt', { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTML bundle not found');
+      const rawText = await res.text();
+      const htmlText = rawText.replace(/<script[^>]*_aistudio-iframe\.js[^>]*><\/script>\s*/gi, '');
+      const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'index.html';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      notify(
+        bi(
+          'තනි HTML ගොනුව (index.html) Download විය! මෙය Browser එකෙන් කෙලින්ම විවෘත කිරීමට හෝ ෆෝල්ඩරයකට දමා Netlify Drop වෙත යැවීමට හැකිය.',
+          'Standalone HTML file (index.html) downloaded! Open it directly or place it in a folder to upload to Netlify Drop.'
+        ),
+        'success'
+      );
+    } catch {
+      notify(
+        bi('HTML ගොනුව Download කිරීමේ දෝෂයක් සිදුවිය. කරුණාකර නැවත උත්සාහ කරන්න.', 'Failed to download standalone HTML file. Please try again.'),
+        'error'
+      );
+    } finally {
+      setDownloadingHtml(false);
+    }
   };
 
   const restoreBackup = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1436,14 +1470,28 @@ export const BackupTab: React.FC<BackupTabProps> = ({
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-        <h4 className="font-bold text-slate-900">💾 {bi('දත්ත Backup කිරීම සහ Restore කිරීම', 'Data Backup & Restore')}</h4>
+        <h4 className="font-bold text-slate-900">💾 {bi('දත්ත Backup කිරීම සහ තනි HTML ගොනුව (Export)', 'Data Backup, Restore & Standalone HTML Export')}</h4>
         <div className="flex flex-wrap gap-2">
           <button type="button" onClick={downloadBackup} className="px-4 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">📥 {bi('Backup බාගන්න (Export JSON)', 'Download Backup (JSON)')}</button>
           <label className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
             📤 {bi('Backup Restore කරන්න', 'Restore Backup')}
             <input type="file" accept=".json" className="hidden" onChange={restoreBackup} />
           </label>
+          <button
+            type="button"
+            disabled={downloadingHtml}
+            onClick={() => void downloadStandaloneHtml()}
+            className="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+          >
+            🌐 {downloadingHtml ? bi('සකසමින් පවතී...', 'Preparing HTML...') : bi('තනි HTML ගොනුව Download කරන්න (index.html)', 'Download Standalone HTML (index.html)')}
+          </button>
         </div>
+        <p className="text-xs text-slate-500">
+          {bi(
+            '💡 මෙම index.html ගොනුව Notepad හෝ Node.js නොමැතිවම පරිගණකයෙන් කෙලින්ම විවෘත කිරීමට හෝ ෆෝල්ඩරයකට දමා Netlify Drop (app.netlify.com/drop) වෙත ඇද දැමීමෙන් වෙබ් අඩවියක් ලෙස පළ කිරීමට භාවිතා කළ හැක.',
+            '💡 Use this single index.html file directly in your browser or place it inside a folder and drag it onto Netlify Drop (app.netlify.com/drop) without Node.js or Notepad.'
+          )}
+        </p>
         <hr className="border-slate-200" />
         <div>
           <h5 className="font-bold text-rose-700 text-sm mb-1">⚠️ {bi('පද්ධතිය මුල් තත්ත්වයට පත් කිරීම (Reset)', 'Reset System Data')}</h5>
