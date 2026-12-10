@@ -1,16 +1,30 @@
 @import "tailwindcss";
 
 @layer base {
+  :root,
   html,
   body {
+    color-scheme: light;
     overflow-x: hidden;
     -webkit-tap-highlight-color: transparent;
   }
 
   body {
     font-family: 'Plus Jakarta Sans', 'Noto Sans Sinhala', system-ui, -apple-system, sans-serif;
-    background-color: #f4f6f4;
-    color: #1e293b;
+    background-color: #e8eeea;
+    color: #0f172a;
+  }
+
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    background-color: #ffffff;
+    color: #0f172a;
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #64748b;
   }
 
   .tabular-nums {
@@ -23,12 +37,53 @@
   }
 
   @media (max-width: 767px) {
+    body {
+      background-color: #e4ebe7;
+      color: #0f172a;
+    }
+
     input:not([type='checkbox']):not([type='radio']),
     select,
     textarea {
       font-size: 16px;
       min-height: 44px;
+      background-color: #ffffff;
+      color: #0f172a;
+      border-color: #94a3b8;
     }
+  }
+}
+
+.hero-gradient-panel {
+  background-color: #061423;
+  background-image: linear-gradient(135deg, #061423 0%, #0a223b 52%, #1b4332 100%);
+  color: #ffffff;
+}
+
+.hero-gradient-banner {
+  background-color: #091d32;
+  background-image: linear-gradient(90deg, #091d32 0%, #153129 52%, #1b4332 100%);
+  color: #ffffff;
+}
+
+@media (max-width: 767px) {
+  .bg-white {
+    background-color: #f7faf8;
+  }
+
+  .bg-white .text-slate-400,
+  .bg-slate-50 .text-slate-400 {
+    color: #475569;
+  }
+
+  .bg-white .text-slate-500,
+  .bg-slate-50 .text-slate-500 {
+    color: #334155;
+  }
+
+  .bg-white .text-slate-600,
+  .bg-slate-50 .text-slate-600 {
+    color: #1e293b;
   }
 }
 

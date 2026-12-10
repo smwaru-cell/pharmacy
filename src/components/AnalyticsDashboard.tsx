@@ -924,7 +924,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   return (
     <div className="space-y-6">
       {/* Header & Interactive Filter Bar */}
-      <div className="rounded-xl bg-gradient-to-r from-[#091d32] via-[#153129] to-[#1b4332] text-white p-5 sm:p-6 border border-slate-800">
+      <div className="rounded-xl hero-gradient-banner p-5 sm:p-6 border border-slate-800">
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
           <div>
             <div className="text-xs font-medium text-amber-300 tracking-wide mb-1">

@@ -599,14 +599,14 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
       {/* Mobile Fixed Bottom Thumb Navigation (Member Portal) */}
       <nav
         aria-label={bi('සාමාජික ජංගම මෙනුව', 'Member Mobile Navigation')}
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#f7faf8] border-t border-slate-300 shadow-lg pb-safe"
       >
         <div className={`grid h-15 ${isIc ? 'grid-cols-3' : 'grid-cols-2'}`}>
           <button
             type="button"
             onClick={() => setActiveTab('profile')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
-              activeTab === 'profile' ? 'text-[#1b4332]' : 'text-slate-500'
+              activeTab === 'profile' ? 'text-[#1b4332]' : 'text-slate-700'
             }`}
           >
             <User className="w-5 h-5" />
@@ -616,7 +616,7 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
             type="button"
             onClick={() => setActiveTab('apply')}
             className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
-              activeTab === 'apply' ? 'text-[#1b4332]' : 'text-slate-500'
+              activeTab === 'apply' ? 'text-[#1b4332]' : 'text-slate-700'
             }`}
           >
             <Send className="w-5 h-5" />
@@ -627,7 +627,7 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
               type="button"
               onClick={() => setActiveTab('ic')}
               className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
-                activeTab === 'ic' ? 'text-[#1b4332]' : 'text-slate-500'
+                activeTab === 'ic' ? 'text-[#1b4332]' : 'text-slate-700'
               }`}
             >
               <CheckSquare className="w-5 h-5" />

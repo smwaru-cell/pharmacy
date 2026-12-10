@@ -65,7 +65,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     <div className="max-w-4xl mx-auto my-2 sm:my-8 px-1 sm:px-4">
       <div className="grid grid-cols-1 md:grid-cols-12 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
         {/* Left Informational Panel (shown second on mobile so login is immediate) */}
-        <div className="order-2 md:order-1 md:col-span-6 bg-gradient-to-br from-[#061423] via-[#0a223b] to-[#1b4332] text-white p-5 sm:p-8 flex flex-col justify-between">
+        <div className="order-2 md:order-1 md:col-span-6 hero-gradient-panel p-5 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold text-amber-300 tracking-wide mb-2">
               PHARMA AND DISPEN · Management System
@@ -83,11 +83,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
           <div className="my-5 sm:my-6 grid grid-cols-2 gap-3 text-xs tabular-nums">
             <div className="p-3.5 rounded-xl bg-white/10 border border-white/15">
-              <div className="text-slate-300">{bi('මුළු සාමාජිකයින්', 'Total Members')}</div>
+              <div className="text-slate-200">{bi('මුළු සාමාජිකයින්', 'Total Members')}</div>
               <div className="text-2xl font-bold text-white mt-1">{db.members.length}</div>
             </div>
             <div className="p-3.5 rounded-xl bg-white/10 border border-white/15">
-              <div className="text-slate-300">{bi('ස්ථාපිත ආයතන', 'Establishments')}</div>
+              <div className="text-slate-200">{bi('ස්ථාපිත ආයතන', 'Establishments')}</div>
               <div className="text-2xl font-bold text-amber-300 mt-1">{db.establishments.length}</div>
             </div>
           </div>
@@ -103,13 +103,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
         </div>
 
         {/* Right Login Form (shown first on mobile) */}
-        <div className="order-1 md:order-2 md:col-span-6 p-5 sm:p-8 flex flex-col justify-center">
+        <div className="order-1 md:order-2 md:col-span-6 p-5 sm:p-8 flex flex-col justify-center bg-[#f7faf8] sm:bg-white text-slate-900">
           <div className="mb-5 sm:mb-6">
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 mb-3">
               <Lock className="w-5 h-5" />
             </div>
             <h3 className="text-xl font-bold text-slate-900">{bi('පද්ධතියට පිවිසෙන්න', 'Sign In to System')}</h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               {bi('ඔබගේ Service No හෝ Admin Username භාවිතා කරන්න', 'Use your Service No or Admin username')}
             </p>
           </div>

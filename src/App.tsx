@@ -420,7 +420,7 @@ export default function App() {
     );
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#e8eeea] text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-[#061423] text-white border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
@@ -792,7 +792,7 @@ export default function App() {
       {authScreen === 'app' && isAdmin && (
         <nav
           aria-label={bi('ජංගම ප්‍රධාන මෙනුව', 'Mobile Navigation')}
-          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#f7faf8] border-t border-slate-300 shadow-lg pb-safe"
         >
           <div className="grid grid-cols-4 h-15">
             <button
@@ -802,7 +802,7 @@ export default function App() {
                 setMobileMoreOpen(false);
               }}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                adminTab === 'analytics' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+                adminTab === 'analytics' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-700'
               }`}
             >
               <BarChart3 className="w-5 h-5" />
@@ -815,7 +815,7 @@ export default function App() {
                 setMobileMoreOpen(false);
               }}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                adminTab === 'members' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+                adminTab === 'members' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-700'
               }`}
             >
               <Users className="w-5 h-5" />
@@ -828,7 +828,7 @@ export default function App() {
                 setMobileMoreOpen(false);
               }}
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
-                adminTab === 'board' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+                adminTab === 'board' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-700'
               }`}
             >
               <ClipboardList className="w-5 h-5" />
@@ -840,7 +840,7 @@ export default function App() {
               className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
                 mobileMoreOpen || !['analytics', 'members', 'board'].includes(adminTab)
                   ? 'text-[#1b4332]'
-                  : 'text-slate-500'
+                  : 'text-slate-700'
               }`}
             >
               <Menu className="w-5 h-5" />
