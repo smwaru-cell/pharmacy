@@ -1,0 +1,8 @@
+{
+  "name": "PHARMA AND DISPEN - Management System",
+  "description": "ඖෂධවේදී සහ ඖෂධ සංයෝජක ස්ථාන මාරු කළමනාකරණ හා සංඛ්‍යාලේඛන විශ්ලේෂණ පද්ධතිය",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
