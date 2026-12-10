@@ -12,6 +12,7 @@ import {
   calcRetirementInfo,
   checkChildUnder3,
   checkCoupleProximity,
+  compareMembersByRank,
   formatEstablishmentName,
   getCategoryLabel,
   getEstablishment,
@@ -21,6 +22,7 @@ import {
   isDueForTransfer,
   isOnMaternityLeave,
   isUserInCharge,
+  sortMembersByRank,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 import { useFeedback } from '../utils/uiFeedback';
@@ -192,8 +194,17 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
     notify(bi('ස්ථාන මාරු ඉල්ලුම්පත සාර්ථකව යොමු කරන ලදී!', 'Transfer application submitted successfully!'), 'success');
   };
 
-  const unitMembers = db.members.filter((mem) => mem.unitId === m.unitId);
-  const unitRequests = db.requests.filter((r) => unitMembers.some((u) => u.armyNo === r.armyNo));
+  const unitMembers = sortMembersByRank(db.members.filter((mem) => mem.unitId === m.unitId));
+  const unitRequests = db.requests
+    .filter((r) => unitMembers.some((u) => u.armyNo === r.armyNo))
+    .sort((a, b) => {
+      const ma = getMember(db, a.armyNo);
+      const mb = getMember(db, b.armyNo);
+      if (ma && mb) return compareMembersByRank(ma, mb);
+      if (ma) return -1;
+      if (mb) return 1;
+      return 0;
+    });
 
   return (
     <div className="space-y-5">

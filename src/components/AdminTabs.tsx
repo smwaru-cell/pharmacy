@@ -16,6 +16,7 @@ import {
   calcRetirementInfo,
   checkChildUnder3,
   checkCoupleProximity,
+  compareMembersByRank,
   formatEstablishmentName,
   getCategoryLabel,
   getEstablishment,
@@ -31,6 +32,8 @@ import {
   normalizeDbData,
   normalizeRankCode,
   parseCsvLine,
+  sortMembersByRank,
+  sortStationHistoryChronologically,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 import {
@@ -189,7 +192,9 @@ export const RankCadreTab: React.FC<RankCadreTabProps> = ({ db, trade, isGuest, 
 
   const rows = RANK_LIST.map((r) => {
     const approved = Number(draftCounts[r.code]) || 0;
-    const rankMembers = (db.members || []).filter((m) => m.trade === trade && m.rank === r.code);
+    const rankMembers = sortMembersByRank(
+      (db.members || []).filter((m) => m.trade === trade && m.rank === r.code)
+    );
     const actual = rankMembers.length;
     return { r, approved, actual, rankMembers };
   });
@@ -429,12 +434,20 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
   onOpenBoardModal,
 }) => {
   const { lang, bi } = useLanguage();
-  const dueList = db.members.filter((m) => isDueForTransfer(db, m));
+  const dueList = sortMembersByRank(db.members.filter((m) => isDueForTransfer(db, m)));
+  const sortedRequests = [...db.requests].sort((a, b) => {
+    const ma = getMember(db, a.armyNo);
+    const mb = getMember(db, b.armyNo);
+    if (ma && mb) return compareMembersByRank(ma, mb);
+    if (ma) return -1;
+    if (mb) return 1;
+    return 0;
+  });
 
   const doExport = () => {
     let csv = '\uFEFF';
     csv += 'Service No,Rank,Name,Trade,Current Station,Nearest Station,Nearest City,Permanent Address,Difficult 2-Stage Status,Couple Status,Spouse Service No,Preference 1,Preference 2,Preference 3,Reason,In-Charge Recommendation,Board Status,Allocated Station,Remarks,Past Stations Details\n';
-    db.requests.forEach((req) => {
+    sortedRequests.forEach((req) => {
       const m = getMember(db, req.armyNo);
       if (!m) return;
       const curEst = getEstablishment(db, m.unitId, lang).name.replace(/,/g, ' ');
@@ -445,7 +458,9 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
       const p2 = getEstablishment(db, req.pref2, lang).name.replace(/,/g, ' ');
       const p3 = getEstablishment(db, req.pref3, lang).name.replace(/,/g, ' ');
       const alloc = req.allocatedUnitId ? getEstablishment(db, req.allocatedUnitId, lang).name.replace(/,/g, ' ') : '-';
-      const pastSummary = (m.stationHistory || []).map((h) => `${h.stationName} [${h.category}|${h.capacity || 'Staff'}]: ${h.fromDate} to ${h.toDate}`).join('; ');
+      const pastSummary = sortStationHistoryChronologically(m.stationHistory || [])
+        .map((h) => `${h.stationName} [${h.category}|${h.capacity || 'Staff'}]: ${h.fromDate} to ${h.toDate}`)
+        .join('; ');
       const row = [
         m.armyNo, getRankName(m.rank), m.name, m.trade, curEst, nearestEst,
         m.nearestCity || '', m.permAddress || '', srv.stageStatus,
@@ -570,10 +585,10 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
               </tr>
             </thead>
             <tbody className="tabular-nums">
-              {db.requests.length === 0 ? (
+              {sortedRequests.length === 0 ? (
                 <tr><td colSpan={8} className="p-4 text-center text-slate-500">{bi('ස්ථාන මාරු ඉල්ලුම්පත් කිසිවක් ඉදිරිපත් කර නොමැත.', 'No transfer requests have been submitted yet.')}</td></tr>
               ) : (
-                db.requests.map((req) => {
+                sortedRequests.map((req) => {
                   const m = getMember(db, req.armyNo);
                   if (!m) return null;
                   const curEst = getEstablishment(db, m.unitId, lang);
@@ -799,7 +814,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
       }
     }
 
-    onUpdateDb({ ...db, members: nextMembers });
+    onUpdateDb({ ...db, members: sortMembersByRank(nextMembers) });
     setParsedResult(null);
     setBulkText('');
     setBulkOpen(false);
@@ -866,20 +881,22 @@ export const MembersTab: React.FC<MembersTabProps> = ({
     notify(bi('නව සාමාජිකයා සාර්ථකව පද්ධතියට ඇතුළත් කරන ලදී!', 'New member added successfully!'), 'success');
   };
 
-  const filtered = db.members.filter((m) => {
-    if (filterTrade && m.trade !== filterTrade) return false;
-    if (filterUnit && m.unitId !== filterUnit) return false;
-    if (search.trim()) {
-      const q = search.trim().toLowerCase();
-      const rawEst = db.establishments.find((e) => e.id === m.unitId)?.name || '';
-      const rawNearestEst = db.establishments.find((e) => e.id === m.nearestUnitId)?.name || '';
-      const est = getEstablishment(db, m.unitId, lang);
-      const nearestEst = getEstablishment(db, m.nearestUnitId, lang);
-      const hay = `${m.armyNo} ${m.name} ${m.phone || ''} ${m.district || ''} ${m.nearestCity || ''} ${m.permAddress || ''} ${m.trade} ${getRankName(m.rank)} ${rawEst} ${rawNearestEst} ${est.name} ${nearestEst.name}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
+  const filtered = sortMembersByRank(
+    db.members.filter((m) => {
+      if (filterTrade && m.trade !== filterTrade) return false;
+      if (filterUnit && m.unitId !== filterUnit) return false;
+      if (search.trim()) {
+        const q = search.trim().toLowerCase();
+        const rawEst = db.establishments.find((e) => e.id === m.unitId)?.name || '';
+        const rawNearestEst = db.establishments.find((e) => e.id === m.nearestUnitId)?.name || '';
+        const est = getEstablishment(db, m.unitId, lang);
+        const nearestEst = getEstablishment(db, m.nearestUnitId, lang);
+        const hay = `${m.armyNo} ${m.name} ${m.phone || ''} ${m.district || ''} ${m.nearestCity || ''} ${m.permAddress || ''} ${m.trade} ${getRankName(m.rank)} ${rawEst} ${rawNearestEst} ${est.name} ${nearestEst.name}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    })
+  );
 
   return (
     <div className="space-y-5">

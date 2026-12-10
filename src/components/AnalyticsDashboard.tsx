@@ -36,6 +36,7 @@ import {
   calcFullServiceRecord,
   calcRetirementInfo,
   checkChildUnder3,
+  compareMembersByRank,
   formatEstablishmentName,
   getCategoryLabel,
   getEstablishment,
@@ -44,6 +45,7 @@ import {
   isDueForTransfer,
   isOnMaternityLeave,
   isOnPreRetirementLeave,
+  sortMembersByRank,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 
@@ -112,14 +114,16 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
   // Filtered datasets
   const filteredMembers = useMemo(() => {
-    return (db.members || []).filter((m) => {
-      if (tradeFilter !== 'All' && m.trade !== tradeFilter) return false;
-      if (categoryFilter !== 'All') {
-        const est = getEstablishment(db, m.unitId);
-        if (est.category !== categoryFilter) return false;
-      }
-      return true;
-    });
+    return sortMembersByRank(
+      (db.members || []).filter((m) => {
+        if (tradeFilter !== 'All' && m.trade !== tradeFilter) return false;
+        if (categoryFilter !== 'All') {
+          const est = getEstablishment(db, m.unitId);
+          if (est.category !== categoryFilter) return false;
+        }
+        return true;
+      })
+    );
   }, [db, tradeFilter, categoryFilter]);
 
   const filteredEstablishments = useMemo(() => {
@@ -276,7 +280,10 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         });
       }
     });
-    upcomingRetirees.sort((a, b) => a.retireDateStr.localeCompare(b.retireDateStr));
+    upcomingRetirees.sort((a, b) => {
+      const cmp = a.retireDateStr.localeCompare(b.retireDateStr);
+      return cmp !== 0 ? cmp : compareMembersByRank(a.member, b.member);
+    });
 
     let peakRetireYear = retireYears[0];
     let peakRetireCount = 0;

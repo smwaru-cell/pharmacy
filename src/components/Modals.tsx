@@ -27,6 +27,7 @@ import {
   inferEstablishmentCategory,
   isCourseEstablishment,
   isUserInCharge,
+  sortStationHistoryChronologically,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 import { useFeedback } from '../utils/uiFeedback';
@@ -182,7 +183,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
     };
     onUpdateMember({
       ...m,
-      stationHistory: [...(m.stationHistory || []), newEntry],
+      stationHistory: sortStationHistoryChronologically([...(m.stationHistory || []), newEntry]),
     });
     setStationName('');
     setFromDate('');
@@ -246,17 +247,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
               </tr>
             </thead>
             <tbody className="tabular-nums">
-              <tr className="bg-emerald-50/60">
-                <td className="p-2 border border-slate-200 font-semibold">{curEst.name} ({bi('වත්මන්', 'Current')})</td>
-                <td className="p-2 border border-slate-200">{getCategoryLabel(curEst.category, lang)}</td>
-                <td className="p-2 border border-slate-200">{isIc ? bi('අංශ ප්‍රධානී (In-Charge)', 'In-Charge') : bi('කාර්ය මණ්ඩල (Staff)', 'Staff')}</td>
-                <td className="p-2 border border-slate-200">{m.postDate}</td>
-                <td className="p-2 border border-slate-200 italic">{bi('වර්තමානය දක්වා', 'Present')}</td>
-                <td className="p-2 border border-slate-200 font-bold">{curDur.text}</td>
-                <td className="p-2 border border-slate-200">{bi('වත්මන් රාජකාරි ස්ථානය', 'Current Duty Station')}</td>
-                {!isGuest && <td className="p-2 border border-slate-200">-</td>}
-              </tr>
-              {(m.stationHistory || []).map((h) => (
+              {sortStationHistoryChronologically(m.stationHistory || []).map((h) => (
                 <tr key={h.id}>
                   <td className="p-2 border border-slate-200 font-semibold">{formatEstablishmentName(h.stationName, lang)}</td>
                   <td className="p-2 border border-slate-200">{getCategoryLabel(h.category, lang)}</td>
@@ -272,6 +263,16 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                   )}
                 </tr>
               ))}
+              <tr className="bg-emerald-50/60">
+                <td className="p-2 border border-slate-200 font-semibold">{curEst.name} ({bi('වත්මන්', 'Current')})</td>
+                <td className="p-2 border border-slate-200">{getCategoryLabel(curEst.category, lang)}</td>
+                <td className="p-2 border border-slate-200">{isIc ? bi('අංශ ප්‍රධානී (In-Charge)', 'In-Charge') : bi('කාර්ය මණ්ඩල (Staff)', 'Staff')}</td>
+                <td className="p-2 border border-slate-200">{m.postDate}</td>
+                <td className="p-2 border border-slate-200 italic">{bi('වර්තමානය දක්වා', 'Present')}</td>
+                <td className="p-2 border border-slate-200 font-bold">{curDur.text}</td>
+                <td className="p-2 border border-slate-200">{bi('වත්මන් රාජකාරි ස්ථානය', 'Current Duty Station')}</td>
+                {!isGuest && <td className="p-2 border border-slate-200">-</td>}
+              </tr>
             </tbody>
           </table>
         </div>

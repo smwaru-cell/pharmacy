@@ -18,6 +18,7 @@ import {
   getCategoryLabel,
   getEstablishment,
   isUserInCharge,
+  sortStationHistoryChronologically,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 
@@ -77,28 +78,13 @@ export const MemberServiceChart: React.FC<MemberServiceChartProps> = ({
     return `${y > 0 ? `${y} ${yrUnit} ` : ''}${m} ${moUnit}`;
   };
 
-  // Build individual station slices (current + past history)
+  // Build individual station slices chronologically (past history -> current)
   const stationSlices = useMemo<StationSlice[]>(() => {
     const list: StationSlice[] = [];
 
-    // Current station
-    const curDur = calcDuration(member.postDate, null, lang);
-    if (member.postDate && curDur.totalMonths > 0) {
-      list.push({
-        label: curEst.name,
-        category: curEst.category,
-        capacity: isIc ? 'In-Charge' : 'Staff',
-        fromDate: member.postDate,
-        toDate: bi('වර්තමානය', 'Present'),
-        isCurrent: true,
-        months: curDur.totalMonths,
-        durationText: curDur.text,
-        color: curEst.category === 'Difficult' ? '#e11d48' : '#1b4332',
-      });
-    }
-
-    // Past station history entries
-    (member.stationHistory || []).forEach((h, idx) => {
+    // Past station history entries ordered from earliest year to most recent
+    const sortedHistory = sortStationHistoryChronologically(member.stationHistory || []);
+    sortedHistory.forEach((h, idx) => {
       const dur = calcDuration(h.fromDate, h.toDate, lang);
       if (dur.totalMonths > 0) {
         const paletteColor =
@@ -118,6 +104,22 @@ export const MemberServiceChart: React.FC<MemberServiceChartProps> = ({
         });
       }
     });
+
+    // Current station appended at the end (Present)
+    const curDur = calcDuration(member.postDate, null, lang);
+    if (member.postDate && curDur.totalMonths > 0) {
+      list.push({
+        label: curEst.name,
+        category: curEst.category,
+        capacity: isIc ? 'In-Charge' : 'Staff',
+        fromDate: member.postDate,
+        toDate: bi('වර්තමානය', 'Present'),
+        isCurrent: true,
+        months: curDur.totalMonths,
+        durationText: curDur.text,
+        color: curEst.category === 'Difficult' ? '#e11d48' : '#1b4332',
+      });
+    }
 
     return list;
   }, [member, curEst.name, curEst.category, isIc, lang, bi]);

@@ -5,6 +5,7 @@ import {
   isCourseEstablishment,
   normalizeRankCode,
   parseCsvLine,
+  sortMembersByRank,
 } from './calculations';
 import { AppLang } from './i18n';
 
@@ -429,7 +430,7 @@ export function exportMembersCsv(db: SystemDatabase, lang: AppLang): void {
     'Verified',
   ];
   let csv = '\uFEFF' + headers.join(',') + '\r\n';
-  db.members.forEach((m) => {
+  sortMembersByRank(db.members).forEach((m) => {
     const est = db.establishments.find((e) => e.id === m.unitId);
     const estName = est ? formatEstablishmentName(est.name, lang) : '';
     const row = [

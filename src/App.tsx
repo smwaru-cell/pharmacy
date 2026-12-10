@@ -50,6 +50,8 @@ import {
   inferEstablishmentCategory,
   isCourseEstablishment,
   parseCsvLine,
+  sortMembersByRank,
+  sortStationHistoryChronologically,
 } from './utils/calculations';
 import {
   CloudStatus,
@@ -113,25 +115,28 @@ export default function App() {
   };
 
   // --- Member Mutations ---
-  const enforceMemberCourseRule = (member: Member): Member => {
+  const normalizeMemberForSave = (member: Member): Member => {
     const est = db.establishments.find((e) => e.id === member.unitId);
-    if (isCourseEstablishment(est)) {
-      return { ...member, trade: 'Student' };
-    }
-    return member;
+    return {
+      ...member,
+      trade: isCourseEstablishment(est) ? 'Student' : member.trade,
+      stationHistory: sortStationHistoryChronologically(member.stationHistory || []),
+    };
   };
 
   const handleUpdateMember = (updated: Member) => {
     if (isGuest) return;
-    const normalized = enforceMemberCourseRule(updated);
-    const nextMembers = db.members.map((m) => (m.armyNo === normalized.armyNo ? normalized : m));
+    const normalized = normalizeMemberForSave(updated);
+    const nextMembers = sortMembersByRank(
+      db.members.map((m) => (m.armyNo === normalized.armyNo ? normalized : m))
+    );
     void updateAndSaveDb({ ...db, members: nextMembers });
   };
 
   const handleAddMember = (newMember: Member) => {
     if (isGuest) return;
-    const normalized = enforceMemberCourseRule(newMember);
-    void updateAndSaveDb({ ...db, members: [...db.members, normalized] });
+    const normalized = normalizeMemberForSave(newMember);
+    void updateAndSaveDb({ ...db, members: sortMembersByRank([...db.members, normalized]) });
   };
 
   const handleDeleteMember = async (armyNo: string) => {
@@ -588,8 +593,8 @@ export default function App() {
           <RegisterView
             db={db}
             onRegisterMember={(newMem) => {
-              const normalized = enforceMemberCourseRule(newMem);
-              void updateAndSaveDb({ ...db, members: [...db.members, normalized] });
+              const normalized = normalizeMemberForSave(newMem);
+              void updateAndSaveDb({ ...db, members: sortMembersByRank([...db.members, normalized]) });
               setSession({ type: 'member', armyNo: normalized.armyNo });
               setAuthScreen('app');
             }}

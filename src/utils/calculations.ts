@@ -15,6 +15,7 @@ import {
   Member,
   RetirementInfo,
   StationCategory,
+  StationHistoryEntry,
   SystemDatabase,
 } from '../types';
 import { AppLang } from './i18n';
@@ -27,6 +28,49 @@ export function getRankName(rankCode: string): string {
 export function getRankWeight(rankCode: string): number {
   const parts = rankCode.split('-');
   return parseInt(parts[0], 10) || 99;
+}
+
+export function compareMembersByRank(a: Member, b: Member): number {
+  const wa = getRankWeight(a.rank);
+  const wb = getRankWeight(b.rank);
+  if (wa !== wb) return wa - wb;
+
+  const ea = a.enlistDate || '';
+  const eb = b.enlistDate || '';
+  if (ea && eb && ea !== eb) return ea.localeCompare(eb);
+  if (ea && !eb) return -1;
+  if (!ea && eb) return 1;
+
+  return (a.armyNo || '').localeCompare(b.armyNo || '', undefined, {
+    numeric: true,
+    sensitivity: 'base',
+  });
+}
+
+export function sortMembersByRank(members: Member[]): Member[] {
+  return [...members].sort(compareMembersByRank);
+}
+
+export function sortStationHistoryChronologically(
+  history: StationHistoryEntry[] = []
+): StationHistoryEntry[] {
+  return [...history].sort((a, b) => {
+    const fa = a.fromDate || '';
+    const fb = b.fromDate || '';
+    if (fa !== fb) {
+      if (!fa) return -1;
+      if (!fb) return 1;
+      return fa.localeCompare(fb);
+    }
+    const ta = a.toDate || '';
+    const tb = b.toDate || '';
+    if (ta !== tb) {
+      if (!ta) return -1;
+      if (!tb) return 1;
+      return ta.localeCompare(tb);
+    }
+    return (a.stationName || '').localeCompare(b.stationName || '');
+  });
 }
 
 export function formatEstablishmentName(
@@ -425,31 +469,35 @@ export function normalizeDbData(raw: Partial<SystemDatabase>): SystemDatabase {
 
   const estMap = new Map(parsed.establishments.map((e) => [e.id, e]));
 
-  parsed.members = (parsed.members || INITIAL_DATA.members).map((m) => {
-    const currentEst = estMap.get(m.unitId);
-    const inCourse = isCourseEstablishment(currentEst);
-    const normalizedHistory = Array.isArray(m.stationHistory)
-      ? m.stationHistory.map((h) => {
-          const inferredHist = inferEstablishmentCategory(h.stationName);
-          return inferredHist ? { ...h, category: inferredHist } : h;
-        })
-      : [];
+  parsed.members = sortMembersByRank(
+    (parsed.members || INITIAL_DATA.members).map((m) => {
+      const currentEst = estMap.get(m.unitId);
+      const inCourse = isCourseEstablishment(currentEst);
+      const normalizedHistory = Array.isArray(m.stationHistory)
+        ? sortStationHistoryChronologically(
+            m.stationHistory.map((h) => {
+              const inferredHist = inferEstablishmentCategory(h.stationName);
+              return inferredHist ? { ...h, category: inferredHist } : h;
+            })
+          )
+        : [];
 
-    return {
-      ...m,
-      trade: inCourse ? 'Student' : m.trade,
-      phone: typeof m.phone === 'undefined' ? '' : m.phone,
-      enlistDate: m.enlistDate || DEFAULT_DEMO_ENLIST_DATES[m.armyNo] || '',
-      children: Array.isArray(m.children) && m.children.length > 0
-        ? m.children
-        : m.childDob
-          ? [{ name: 'දරුවා 1', dob: m.childDob }]
-          : [],
-      maternityLeaveStart: m.maternityLeaveStart || '',
-      maternityLeaveEnd: m.maternityLeaveEnd || '',
-      stationHistory: normalizedHistory,
-    };
-  });
+      return {
+        ...m,
+        trade: inCourse ? 'Student' : m.trade,
+        phone: typeof m.phone === 'undefined' ? '' : m.phone,
+        enlistDate: m.enlistDate || DEFAULT_DEMO_ENLIST_DATES[m.armyNo] || '',
+        children: Array.isArray(m.children) && m.children.length > 0
+          ? m.children
+          : m.childDob
+            ? [{ name: 'දරුවා 1', dob: m.childDob }]
+            : [],
+        maternityLeaveStart: m.maternityLeaveStart || '',
+        maternityLeaveEnd: m.maternityLeaveEnd || '',
+        stationHistory: normalizedHistory,
+      };
+    })
+  );
 
   parsed.requests = Array.isArray(parsed.requests) ? parsed.requests : [];
   parsed.isPublished = !!parsed.isPublished;
