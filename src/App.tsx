@@ -79,9 +79,9 @@ export default function App() {
   const { notify, confirmAction } = useFeedback();
   const [db, setDb] = useState<SystemDatabase>(() => loadInitialLocalDb());
   const [cloudStatus, setCloudStatus] = useState<CloudStatus>('checking');
-  const [authScreen, setAuthScreen] = useState<'app' | 'login' | 'register'>('app');
+  const [authScreen, setAuthScreen] = useState<'app' | 'login' | 'register'>('login');
   const [session, setSession] = useState<UserSession>({ type: 'guest', username: 'guest' });
-  const [adminTab, setAdminTab] = useState<AdminTabKey>('analytics');
+  const [adminTab, setAdminTab] = useState<AdminTabKey>('cadre');
   const [refreshTick, setRefreshTick] = useState(0);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
@@ -111,6 +111,12 @@ export default function App() {
   const isGuest = session.type === 'guest';
   const isAdmin = session.type === 'admin';
   const isMember = session.type === 'member';
+
+  useEffect(() => {
+    if (isGuest && adminTab !== 'analytics') {
+      setAdminTab('analytics');
+    }
+  }, [isGuest, adminTab]);
 
   const updateAndSaveDb = async (nextDb: SystemDatabase) => {
     setDb(nextDb);
@@ -385,13 +391,13 @@ export default function App() {
   const currentMember = isMember ? db.members.find((m) => m.armyNo === session.armyNo) : null;
 
   const navTabs: { key: AdminTabKey; label: string; icon: React.ReactNode; show: boolean }[] = [
-    { key: 'analytics', label: bi('සංඛ්‍යාලේඛන හා ප්‍රස්ථාර', 'Analytics & Charts'), icon: <BarChart3 className="w-3.5 h-3.5" />, show: true },
-    { key: 'cadre', label: bi('සංස්ථාව සහ In-Charge', 'Cadre & In-Charge'), icon: <Hospital className="w-3.5 h-3.5" />, show: true },
-    { key: 'rankPharma', label: bi('Pharmacist නිල සංස්ථාව', 'Pharmacist Rank Cadre'), icon: <Pill className="w-3.5 h-3.5" />, show: true },
-    { key: 'rankDisp', label: bi('Dispenser නිල සංස්ථාව', 'Dispenser Rank Cadre'), icon: <Stethoscope className="w-3.5 h-3.5" />, show: true },
-    { key: 'board', label: bi('ස්ථාන මාරු මණ්ඩලය', 'Transfer Board'), icon: <ClipboardList className="w-3.5 h-3.5" />, show: true },
-    { key: 'members', label: bi('සාමාජික නාමලේඛනය', 'Members Directory'), icon: <Users className="w-3.5 h-3.5" />, show: true },
-    { key: 'establishments', label: bi('රෝහල් හා ආයතන', 'Establishments'), icon: <Building2 className="w-3.5 h-3.5" />, show: true },
+    { key: 'analytics', label: bi('සංඛ්‍යාලේඛන හා ප්‍රස්ථාර', 'Analytics & Charts'), icon: <BarChart3 className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'cadre', label: bi('සංස්ථාව සහ In-Charge', 'Cadre & In-Charge'), icon: <Hospital className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'rankPharma', label: bi('Pharmacist නිල සංස්ථාව', 'Pharmacist Rank Cadre'), icon: <Pill className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'rankDisp', label: bi('Dispenser නිල සංස්ථාව', 'Dispenser Rank Cadre'), icon: <Stethoscope className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'board', label: bi('ස්ථාන මාරු මණ්ඩලය', 'Transfer Board'), icon: <ClipboardList className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'members', label: bi('සාමාජික නාමලේඛනය', 'Members Directory'), icon: <Users className="w-3.5 h-3.5" />, show: isAdmin },
+    { key: 'establishments', label: bi('රෝහල් හා ආයතන', 'Establishments'), icon: <Building2 className="w-3.5 h-3.5" />, show: isAdmin },
     { key: 'backup', label: bi('Backup හා සැකසුම්', 'Backup & Settings'), icon: <Database className="w-3.5 h-3.5" />, show: isAdmin },
   ];
 
@@ -422,8 +428,11 @@ export default function App() {
             <button
               type="button"
               onClick={() => {
-                setAuthScreen('app');
                 setMobileMoreOpen(false);
+                if (authScreen !== 'app') {
+                  setAuthScreen('login');
+                  return;
+                }
                 if (isMember) return;
                 setAdminTab('analytics');
               }}
@@ -523,7 +532,8 @@ export default function App() {
                   onClick={() => {
                     setMobileMoreOpen(false);
                     setSession({ type: 'guest', username: 'guest' });
-                    setAdminTab('analytics');
+                    setAdminTab('cadre');
+                    setAuthScreen('login');
                   }}
                   className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
@@ -542,7 +552,8 @@ export default function App() {
                   type="button"
                   onClick={() => {
                     setSession({ type: 'guest', username: 'guest' });
-                    setAdminTab('analytics');
+                    setAdminTab('cadre');
+                    setAuthScreen('login');
                   }}
                   className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
@@ -552,18 +563,14 @@ export default function App() {
               </>
             )}
 
-            {authScreen !== 'app' && (
+            {authScreen === 'register' && (
               <button
                 type="button"
-                onClick={() => {
-                  setAuthScreen('app');
-                  setSession({ type: 'guest', username: 'guest' });
-                  setAdminTab('analytics');
-                }}
+                onClick={() => setAuthScreen('login')}
                 className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <BarChart3 className="w-3.5 h-3.5" />
-                <span>{bi('ප්‍රස්ථාර', 'Charts')}</span>
+                <LogIn className="w-3.5 h-3.5" />
+                <span>{bi('පිවිසෙන්න', 'Login')}</span>
               </button>
             )}
           </div>
@@ -571,7 +578,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className={`flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 ${authScreen === 'app' ? 'pb-24 md:pb-6' : 'pb-8'}`}>
+      <main className={`flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 ${authScreen === 'app' && !isGuest ? 'pb-24 md:pb-6' : 'pb-8'}`}>
         {authScreen === 'login' && (
           <LoginView
             db={db}
@@ -621,26 +628,26 @@ export default function App() {
         {authScreen === 'app' && !isMember && (
           <div className="space-y-5">
             {isGuest && (
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3 rounded-xl bg-white border border-slate-200 text-xs text-slate-700">
                 <span>
                   👁️ <b>{bi('ආගන්තුක නැරඹුම් මාදිලිය (Read-Only):', 'Guest Preview Mode (Read-Only):')}</b>{' '}
                   {bi(
-                    'සියලුම සංඛ්‍යාලේඛන ප්‍රස්ථාර හා සේවා දත්ත මෙහි සජීවීව නැරඹිය හැක. දත්ත සංස්කරණය හෝ මාරු ඉල්ලුම් කිරීම සඳහා Login වන්න.',
-                    'Explore live analytics charts and service data here. Login to edit records or submit transfer applications.'
+                    'සියලුම සංඛ්‍යාලේඛන දත්ත (ප්‍රස්ථාර රහිතව) මෙහි Read-Only ආකාරයෙන් නැරඹිය හැක. සංස්ථා, සාමාජික නාමලේඛන හා ස්ථාන මාරු මණ්ඩල තොරතුරු බැලීමට Login වන්න.',
+                    'Explore all workforce statistics (without charts) in Read-Only mode. Login to view cadre, member directory, or transfer board details.'
                   )}
                 </span>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
                   <button
                     type="button"
                     onClick={() => setAuthScreen('login')}
-                    className="px-3 py-1 rounded-lg bg-[#1b4332] text-white font-semibold cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-lg bg-[#1b4332] text-white font-semibold cursor-pointer"
                   >
                     🔐 {bi('පිවිසෙන්න', 'Login')}
                   </button>
                   <button
                     type="button"
                     onClick={() => setAuthScreen('register')}
-                    className="px-3 py-1 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer"
+                    className="flex-1 sm:flex-none min-h-[40px] px-3.5 py-1.5 rounded-lg bg-amber-600 text-white font-semibold cursor-pointer"
                   >
                     📝 {bi('ලියාපදිංචිය', 'Register')}
                   </button>
@@ -648,46 +655,50 @@ export default function App() {
               </div>
             )}
 
-            {/* Desktop Navigation Tabs */}
-            <nav className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
-              {navTabs
-                .filter((t) => t.show)
-                .map((t) => {
-                  const active = adminTab === t.key;
-                  return (
-                    <button
-                      key={t.key}
-                      type="button"
-                      onClick={() => setAdminTab(t.key)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
-                        active
-                          ? 'bg-[#1b4332] text-white'
-                          : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 border-b-0'
-                      }`}
-                    >
-                      {t.icon}
-                      {t.label}
-                    </button>
-                  );
-                })}
-            </nav>
+            {/* Desktop Navigation Tabs (Admin Only) */}
+            {isAdmin && (
+              <nav className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
+                {navTabs
+                  .filter((t) => t.show)
+                  .map((t) => {
+                    const active = adminTab === t.key;
+                    return (
+                      <button
+                        key={t.key}
+                        type="button"
+                        onClick={() => setAdminTab(t.key)}
+                        className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-t-lg text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                          active
+                            ? 'bg-[#1b4332] text-white'
+                            : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200 border-b-0'
+                        }`}
+                      >
+                        {t.icon}
+                        {t.label}
+                      </button>
+                    );
+                  })}
+              </nav>
+            )}
 
-            {/* Mobile Active Section Title Strip */}
-            <div className="md:hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#1b4332] text-white text-xs font-bold">
-              <span className="inline-flex items-center gap-2 truncate">
-                {navTabs.find((t) => t.key === adminTab)?.icon}
-                <span className="truncate">{navTabs.find((t) => t.key === adminTab)?.label}</span>
-              </span>
-              <button
-                type="button"
-                onClick={() => setMobileMoreOpen(true)}
-                className="px-2.5 py-1 rounded-md bg-white/15 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                {bi('අංශ මාරු කරන්න', 'Switch Tab')}
-              </button>
-            </div>
+            {/* Mobile Active Section Title Strip (Admin Only) */}
+            {isAdmin && (
+              <div className="md:hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#1b4332] text-white text-xs font-bold">
+                <span className="inline-flex items-center gap-2 truncate">
+                  {navTabs.find((t) => t.key === adminTab)?.icon}
+                  <span className="truncate">{navTabs.find((t) => t.key === adminTab)?.label}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMobileMoreOpen(true)}
+                  className="px-2.5 py-1 rounded-md bg-white/15 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  {bi('අංශ මාරු කරන්න', 'Switch Tab')}
+                </button>
+              </div>
+            )}
 
-            {adminTab === 'analytics' && (
+            {(isGuest || adminTab === 'analytics') && (
               <AnalyticsDashboard
                 key={refreshTick}
                 db={db}
@@ -699,47 +710,47 @@ export default function App() {
               />
             )}
 
-            {adminTab === 'cadre' && (
+            {isAdmin && adminTab === 'cadre' && (
               <CadreTab
                 db={db}
-                isGuest={isGuest}
+                isGuest={false}
                 onDownloadCsv={handleDownloadCadreCsv}
                 onImportCsv={handleImportCadreCsv}
               />
             )}
 
-            {adminTab === 'rankPharma' && (
+            {isAdmin && adminTab === 'rankPharma' && (
               <RankCadreTab
                 db={db}
                 trade="Pharmacist"
-                isGuest={isGuest}
+                isGuest={false}
                 onUpdateDb={(next) => void updateAndSaveDb(next)}
               />
             )}
 
-            {adminTab === 'rankDisp' && (
+            {isAdmin && adminTab === 'rankDisp' && (
               <RankCadreTab
                 db={db}
                 trade="Dispenser"
-                isGuest={isGuest}
+                isGuest={false}
                 onUpdateDb={(next) => void updateAndSaveDb(next)}
               />
             )}
 
-            {adminTab === 'board' && (
+            {isAdmin && adminTab === 'board' && (
               <TransferBoardTab
                 db={db}
-                isGuest={isGuest}
+                isGuest={false}
                 onTogglePublish={() => void handleTogglePublish()}
                 onOpenHistory={(no) => setHistoryArmyNo(no)}
                 onOpenBoardModal={(id) => setBoardReqId(id)}
               />
             )}
 
-            {adminTab === 'members' && (
+            {isAdmin && adminTab === 'members' && (
               <MembersTab
                 db={db}
-                isGuest={isGuest}
+                isGuest={false}
                 onAddMember={handleAddMember}
                 onDeleteMember={(no) => void handleDeleteMember(no)}
                 onOpenEditMember={(no) => setEditMemberArmyNo(no)}
@@ -748,10 +759,10 @@ export default function App() {
               />
             )}
 
-            {adminTab === 'establishments' && (
+            {isAdmin && adminTab === 'establishments' && (
               <EstablishmentsTab
                 db={db}
-                isGuest={isGuest}
+                isGuest={false}
                 onAddEst={handleAddEst}
                 onDeleteEst={(id) => void handleDeleteEst(id)}
                 onOpenEditEst={(id) => setEditEstId(id)}
@@ -760,7 +771,7 @@ export default function App() {
               />
             )}
 
-            {adminTab === 'backup' && isAdmin && (
+            {isAdmin && adminTab === 'backup' && (
               <BackupTab
                 db={db}
                 onChangeAdminPass={handleChangeAdminPass}
@@ -777,8 +788,8 @@ export default function App() {
         PHARMA AND DISPEN · Management System &copy; 2026 WA SHASHIKA MADUSANKA WARUSAPPERUMA
       </footer>
 
-      {/* Mobile Fixed Bottom Navigation Bar (Admin / Guest) */}
-      {authScreen === 'app' && !isMember && (
+      {/* Mobile Fixed Bottom Navigation Bar (Admin Only) */}
+      {authScreen === 'app' && isAdmin && (
         <nav
           aria-label={bi('ජංගම ප්‍රධාන මෙනුව', 'Mobile Navigation')}
           className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
@@ -839,8 +850,8 @@ export default function App() {
         </nav>
       )}
 
-      {/* Mobile More Bottom Sheet */}
-      {authScreen === 'app' && !isMember && mobileMoreOpen && (
+      {/* Mobile More Bottom Sheet (Admin Only) */}
+      {authScreen === 'app' && isAdmin && mobileMoreOpen && (
         <div
           className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end"
           onClick={() => setMobileMoreOpen(false)}

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Eye, EyeOff, Lock, UserPlus, BarChart3, Cloud, ArrowLeft } from 'lucide-react';
+import { Eye, EyeOff, Lock, UserPlus, Cloud, ArrowLeft } from 'lucide-react';
 import { RANK_LIST } from '../data/initialData';
 import { ChildEntry, GenderType, MaritalStatusType, Member, SystemDatabase, TradeType } from '../types';
 import { formatEstablishmentName, getCategoryLabel, getMember, getRankName, isCourseEstablishment } from '../utils/calculations';
@@ -95,10 +95,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
           <button
             type="button"
             onClick={onEnterGuest}
-            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-300/35 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
           >
-            <BarChart3 className="w-4 h-4" />
-            {bi('සංඛ්‍යාලේඛන ප්‍රස්ථාර නරඹන්න (Guest View)', 'View Analytics Charts (Guest Mode)')}
+            <Eye className="w-4 h-4 shrink-0" />
+            {bi('ආගන්තුක නැරඹුම් මාදිලිය (Read-Only) නරඹන්න', 'Open Guest Preview Mode (Read-Only)')}
           </button>
         </div>
 

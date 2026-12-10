@@ -73,9 +73,11 @@ const FONT_FAMILY = "'Plus Jakarta Sans', 'Noto Sans Sinhala', sans-serif";
 function useChartInstance(
   canvasRef: React.RefObject<HTMLCanvasElement | null>,
   buildConfig: () => ChartConfiguration | null,
-  deps: unknown[]
+  deps: unknown[],
+  enabled = true
 ) {
   useEffect(() => {
+    if (!enabled) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const config = buildConfig();
@@ -86,7 +88,7 @@ function useChartInstance(
       chart.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps);
+  }, [enabled, ...deps]);
 }
 
 export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
@@ -98,15 +100,15 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
   const [tradeFilter, setTradeFilter] = useState<'All' | TradeType>('All');
   const [categoryFilter, setCategoryFilter] = useState<'All' | StationCategory>('All');
   const [showGuide, setShowGuide] = useState(false);
-  const [expandedDetails, setExpandedDetails] = useState<Record<string, boolean>>({
-    cadre: false,
-    trade: false,
-    diff: false,
-    transfer: false,
-    district: false,
-    retire: false,
-    leaves: false,
-  });
+  const [expandedDetails, setExpandedDetails] = useState<Record<string, boolean>>(() => ({
+    cadre: isPublicPreview,
+    trade: isPublicPreview,
+    diff: isPublicPreview,
+    transfer: isPublicPreview,
+    district: isPublicPreview,
+    retire: isPublicPreview,
+    leaves: isPublicPreview,
+  }));
 
   const toggleDetail = (key: string) => {
     setExpandedDetails((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -493,7 +495,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 2. Chart: Trade Distribution
@@ -553,7 +556,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       },
     }),
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 3. Chart: 2-Stage Difficult Service Compliance
@@ -627,7 +631,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 4. Chart: Transfer Eligibility & Request Status
@@ -697,7 +702,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 5. Chart: 5-Year Retirement Forecast
@@ -776,7 +782,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 6. Chart: Special Postings & Leaves
@@ -847,7 +854,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   // 7. Chart: District Distribution
@@ -909,7 +917,8 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
         },
       };
     },
-    [analytics, lang]
+    [analytics, lang],
+    !isPublicPreview
   );
 
   return (
@@ -924,12 +933,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 : bi('පළමු පිටුව · සංඛ්‍යාලේඛන හා දත්ත විශ්ලේෂණ පුවරුව', 'Overview · Analytics & Workforce Insights')}
             </div>
             <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-white">
-              {bi('සංඛ්‍යාලේඛන ප්‍රස්ථාර සහ විස්තරාත්මක විග්‍රහය', 'Visual Analytics & Detailed Workforce Insights')}
+              {isPublicPreview
+                ? bi('සංඛ්‍යාලේඛන සාරාංශය සහ විස්තරාත්මක විග්‍රහය', 'Statistics Summary & Workforce Insights')
+                : bi('සංඛ්‍යාලේඛන ප්‍රස්ථාර සහ විස්තරාත්මක විග්‍රහය', 'Visual Analytics & Detailed Workforce Insights')}
             </h2>
             <p className="text-sm text-slate-200 mt-1 max-w-3xl leading-relaxed">
               {bi(
                 'ඖෂධවේදීන් (Pharmacists) සහ ඖෂධ සංයෝජක (Dispensers) කාර්ය මණ්ඩලයේ සංස්ථා තත්ත්වය, දුෂ්කර සේවා අදියර 2 ප්‍රගතිය, ස්ථාන මාරු සුදුසුකම් සහ ඉදිරි වසර 5 විශ්‍රාම පුරෝකථනය පැහැදිලි විස්තර සහිතව පහතින් දැක්වේ.',
-                'Interactive visual breakdown of Pharmacist & Dispenser cadre status, 2-stage difficult service compliance, transfer eligibility, and 5-year retirement forecast with detailed explanations.'
+                'Detailed breakdown of Pharmacist & Dispenser cadre status, 2-stage difficult service compliance, transfer eligibility, and 5-year retirement forecast with clear insights.'
               )}
             </p>
           </div>
@@ -942,7 +953,9 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <BookOpen className="w-4 h-4 text-amber-300" />
               {showGuide
                 ? bi('මාර්ගෝපදේශය වසන්න', 'Hide Guide')
-                : bi('ප්‍රස්ථාර කියවීමේ මාර්ගෝපදේශය', 'Chart Reading Guide')}
+                : isPublicPreview
+                  ? bi('ප්‍රතිපත්ති මාර්ගෝපදේශය', 'Policy Reading Guide')
+                  : bi('ප්‍රස්ථාර කියවීමේ මාර්ගෝපදේශය', 'Chart Reading Guide')}
             </button>
             {onRefresh && (
               <button
@@ -1180,12 +1193,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </div>
           </div>
 
-          <div className="relative w-full h-72 sm:h-80">
-            <canvas ref={cadreCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-72 sm:h-80">
+              <canvas ref={cadreCanvasRef} />
+            </div>
+          )}
 
           {/* Detailed Explanation Box (Shown on Demand) */}
-          <div className="mt-5 pt-4 border-t border-slate-200 space-y-3">
+          <div className={isPublicPreview ? 'space-y-3' : 'mt-5 pt-4 border-t border-slate-200 space-y-3'}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-bold text-slate-900">
                 {bi('විස්තරාත්මක පැහැදිලි කිරීම (Cadre Analysis)', 'Detailed Cadre Analysis')}
@@ -1359,15 +1374,17 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
 
-          <div className="relative w-full h-64 my-auto">
-            <canvas ref={tradeCanvasRef} />
-            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-8">
-              <span className="text-[11px] font-medium text-slate-500">{bi('මුළු පිරිස', 'Total Staff')}</span>
-              <span className="text-2xl font-bold text-slate-900 tabular-nums">{analytics.totalMembers}</span>
+          {!isPublicPreview && (
+            <div className="relative w-full h-64 my-auto">
+              <canvas ref={tradeCanvasRef} />
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center pb-8">
+                <span className="text-[11px] font-medium text-slate-500">{bi('මුළු පිරිස', 'Total Staff')}</span>
+                <span className="text-2xl font-bold text-slate-900 tabular-nums">{analytics.totalMembers}</span>
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+          <div className={`${isPublicPreview ? 'mt-1' : 'mt-4 pt-4 border-t border-slate-200'} text-xs text-slate-700 space-y-2.5 leading-relaxed`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-slate-900">{bi('විස්තරාත්මක පැහැදිලි කිරීම', 'Detailed Explanation')}</div>
               <button
@@ -1433,11 +1450,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
 
-          <div className="relative w-full h-64 my-auto">
-            <canvas ref={diffCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-64 my-auto">
+              <canvas ref={diffCanvasRef} />
+            </div>
+          )}
 
-          <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+          <div className={`${isPublicPreview ? 'mt-1' : 'mt-4 pt-4 border-t border-slate-200'} text-xs text-slate-700 space-y-2.5 leading-relaxed`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-slate-900">{bi('විස්තරාත්මක පැහැදිලි කිරීම', 'Detailed Explanation')}</div>
               <button
@@ -1495,11 +1514,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
 
-          <div className="relative w-full h-64 my-auto">
-            <canvas ref={transferCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-64 my-auto">
+              <canvas ref={transferCanvasRef} />
+            </div>
+          )}
 
-          <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+          <div className={`${isPublicPreview ? 'mt-1' : 'mt-4 pt-4 border-t border-slate-200'} text-xs text-slate-700 space-y-2.5 leading-relaxed`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-slate-900">{bi('විස්තරාත්මක පැහැදිලි කිරීම', 'Detailed Explanation')}</div>
               <button
@@ -1555,11 +1576,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
 
-          <div className="relative w-full h-64 my-auto">
-            <canvas ref={districtCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-64 my-auto">
+              <canvas ref={districtCanvasRef} />
+            </div>
+          )}
 
-          <div className="mt-4 pt-4 border-t border-slate-200 text-xs text-slate-700 space-y-2.5 leading-relaxed">
+          <div className={`${isPublicPreview ? 'mt-1' : 'mt-4 pt-4 border-t border-slate-200'} text-xs text-slate-700 space-y-2.5 leading-relaxed`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-bold text-slate-900">{bi('විස්තරාත්මක පැහැදිලි කිරීම', 'Detailed Explanation')}</div>
               <button
@@ -1637,11 +1660,13 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </div>
           </div>
 
-          <div className="relative w-full h-64 sm:h-72">
-            <canvas ref={retireCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-64 sm:h-72">
+              <canvas ref={retireCanvasRef} />
+            </div>
+          )}
 
-          <div className="mt-5 pt-4 border-t border-slate-200 space-y-3">
+          <div className={isPublicPreview ? 'space-y-3' : 'mt-5 pt-4 border-t border-slate-200 space-y-3'}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-sm font-bold text-slate-900">
                 {bi('විස්තරාත්මක විශ්‍රාම විග්‍රහය සහ නාමලේඛනය', 'Detailed Retirement Analysis & Schedule')}
@@ -1791,12 +1816,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </button>
           </div>
 
-          <div className="relative w-full h-60">
-            <canvas ref={leavesCanvasRef} />
-          </div>
+          {!isPublicPreview && (
+            <div className="relative w-full h-60">
+              <canvas ref={leavesCanvasRef} />
+            </div>
+          )}
 
           {expandedDetails.leaves && (
-            <div className="mt-5 pt-4 border-t border-slate-200 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs leading-relaxed">
+            <div className={`${isPublicPreview ? 'mt-2' : 'mt-5 pt-4 border-t border-slate-200'} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs leading-relaxed`}>
               <div className="p-3 rounded-lg bg-slate-50 border border-slate-200">
                 <div className="font-bold text-blue-900 mb-1">
                   {bi('පාඨමාලා / ශිෂ්‍ය (Course)', 'Courses / Students')}: {analytics.courseMembers.length}
