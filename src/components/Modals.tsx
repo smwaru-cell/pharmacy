@@ -97,11 +97,11 @@ export const FirebaseModal: React.FC<FirebaseModalProps> = ({ open, onClose }) =
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-xl w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-3">
-          <h3 className="font-bold text-slate-900">🌐 {bi('Google Firebase Cloud Database සැකසුම්', 'Google Firebase Cloud Database Settings')}</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">🌐 {bi('Google Firebase Cloud Database සැකසුම්', 'Google Firebase Cloud Database Settings')}</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
         <p className="text-xs text-slate-600 mb-3 leading-relaxed">
           {bi(
@@ -116,13 +116,13 @@ export const FirebaseModal: React.FC<FirebaseModalProps> = ({ open, onClose }) =
           placeholder='{"apiKey":"...","authDomain":"...","projectId":"..."}'
           className="w-full p-3 text-xs font-mono border border-slate-300 rounded-lg mb-4"
         />
-        <div className="flex flex-wrap justify-between gap-2">
-          <button type="button" onClick={() => void handleDisconnect()} className="px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">
+        <div className="flex flex-col sm:flex-row sm:justify-between gap-2">
+          <button type="button" onClick={() => void handleDisconnect()} className="min-h-[44px] px-3 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">
             {bi('Cloud ඉවත් කර Local Mode වෙත යන්න', 'Disconnect Cloud (Use Local Mode)')}
           </button>
-          <div className="flex gap-2">
-            <button type="button" onClick={onClose} className="px-3 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
-            <button type="button" onClick={handleSave} className="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('සම්බන්ධ කර සුරකින්න', 'Connect & Save')}</button>
+          <div className="grid grid-cols-2 sm:flex gap-2">
+            <button type="button" onClick={onClose} className="min-h-[44px] px-3 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
+            <button type="button" onClick={handleSave} className="min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('සම්බන්ධ කර සුරකින්න', 'Connect & Save')}</button>
           </div>
         </div>
       </div>
@@ -202,13 +202,13 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-3xl w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
-          <h3 className="font-bold text-slate-900">
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">
             📜 {bi('රාජකාරි ස්ථාන ඉතිහාසය:', 'Station Service History:')} {m.armyNo} ({getRankName(m.rank)} {m.name})
           </h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="p-3.5 rounded-lg bg-slate-50 border border-slate-200 text-xs space-y-1.5 mb-4 tabular-nums">
@@ -232,7 +232,38 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
           </div>
         </div>
 
-        <div className="overflow-x-auto mb-4">
+        {/* Mobile Timeline Cards */}
+        <div className="md:hidden space-y-2.5 mb-4 tabular-nums text-xs">
+          {sortStationHistoryChronologically(m.stationHistory || []).map((h) => (
+            <div key={h.id} className="p-3 rounded-xl border border-slate-200 bg-white space-y-1.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-bold text-slate-900">{formatEstablishmentName(h.stationName, lang)}</div>
+                <span className="font-semibold text-slate-700 shrink-0">{calcDuration(h.fromDate, h.toDate, lang).text}</span>
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {h.fromDate} → {h.toDate} · {getCategoryLabel(h.category, lang)} · {h.capacity === 'In-Charge' ? bi('අංශ ප්‍රධානී', 'In-Charge') : bi('කාර්ය මණ්ඩල', 'Staff')}
+              </div>
+              {h.remarks && <div className="text-[11px] text-slate-500">{h.remarks}</div>}
+              {!isGuest && (
+                <button type="button" onClick={() => void handleDelete(h.id)} className="w-full min-h-[40px] px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">
+                  {bi('සටහන ඉවත් කරන්න', 'Delete Entry')}
+                </button>
+              )}
+            </div>
+          ))}
+          <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/70 space-y-1">
+            <div className="flex items-start justify-between gap-2">
+              <div className="font-bold text-slate-900">{curEst.name} ({bi('වත්මන්', 'Current')})</div>
+              <span className="font-bold text-emerald-800 shrink-0">{curDur.text}</span>
+            </div>
+            <div className="text-[11px] text-slate-700">
+              {m.postDate} → {bi('වර්තමානය දක්වා', 'Present')} · {getCategoryLabel(curEst.category, lang)} · {isIc ? bi('අංශ ප්‍රධානී (In-Charge)', 'In-Charge') : bi('කාර්ය මණ්ඩල (Staff)', 'Staff')}
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto mb-4">
           <table className="w-full text-xs border-collapse border border-slate-200">
             <thead>
               <tr className="bg-[#1b4332] text-white">
@@ -338,14 +369,14 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
                 <input type="text" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={bi('විස්තර...', 'Details...')} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white" />
               </div>
             </div>
-            <button type="button" onClick={handleAdd} className="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <button type="button" onClick={handleAdd} className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
               + {bi('ස්ථානය ඉතිහාසයට එක් කරන්න', 'Add Station to History')}
             </button>
           </div>
         )}
 
         <div className="flex justify-end">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('වසන්න', 'Close')}</button>
+          <button type="button" onClick={onClose} className="w-full sm:w-auto min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('වසන්න', 'Close')}</button>
         </div>
       </div>
     </div>
@@ -391,11 +422,11 @@ export const BoardModal: React.FC<BoardModalProps> = ({
   const couple = checkCoupleProximity(db, m, lang);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-2xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-2xl w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 className="font-bold text-slate-900">{bi('වාර්ෂික ස්ථාන මාරු මණ්ඩලයේ තීරණය', 'Annual Transfer Board Decision')}</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">{bi('වාර්ෂික ස්ථාන මාරු මණ්ඩලයේ තීරණය', 'Annual Transfer Board Decision')}</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="text-xs font-semibold text-slate-800">
@@ -473,13 +504,13 @@ export const BoardModal: React.FC<BoardModalProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('වසන්න', 'Close')}</button>
+        <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('වසන්න', 'Close')}</button>
           {!isGuest && (
             <button
               type="button"
               onClick={() => onSaveDecision(req.id, status, status === 'Approved' ? unitId : '', remarks.trim())}
-              className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
+              className="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer"
             >
               {bi('තීරණය සුරකින්න', 'Save Decision')}
             </button>
@@ -515,11 +546,11 @@ export const IcModal: React.FC<IcModalProps> = ({ db, reqId, onClose, onSaveIc }
   if (!req || !m) return null;
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-lg w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 className="font-bold text-slate-900">{bi('In-Charge නිර්දේශය ඇතුළත් කරන්න', 'Submit In-Charge Recommendation')}</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">{bi('In-Charge නිර්දේශය ඇතුළත් කරන්න', 'Submit In-Charge Recommendation')}</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
         <div className="text-xs font-semibold text-slate-700">
           {bi('අයදුම්කරු:', 'Applicant:')} {m.armyNo} - {getRankName(m.rank)} {m.name}
@@ -535,9 +566,9 @@ export const IcModal: React.FC<IcModalProps> = ({ db, reqId, onClose, onSaveIc }
           <label className="block text-xs font-semibold text-slate-700 mb-1">{bi('In-Charge සටහන', 'In-Charge Remarks')}</label>
           <textarea rows={3} value={remarks} onChange={(e) => setRemarks(e.target.value)} className="w-full p-2.5 text-sm border border-slate-300 rounded-lg" />
         </div>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
-          <button type="button" onClick={() => onSaveIc(req.id, rec, remarks.trim())} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('සුරකින්න', 'Save')}</button>
+        <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
+          <button type="button" onClick={() => onSaveIc(req.id, rec, remarks.trim())} className="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('සුරකින්න', 'Save')}</button>
         </div>
       </div>
     </div>
@@ -569,11 +600,11 @@ export const AdminPassModal: React.FC<AdminPassModalProps> = ({ open, onClose, o
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 className="font-bold text-slate-900">🔑 {bi('Admin මුරපදය වෙනස් කිරීම', 'Change Admin Password')}</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">🔑 {bi('Admin මුරපදය වෙනස් කිරීම', 'Change Admin Password')}</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
         <div className="space-y-3">
           <div>
@@ -589,9 +620,9 @@ export const AdminPassModal: React.FC<AdminPassModalProps> = ({ open, onClose, o
             <input type="password" value={conf} onChange={(e) => setConf(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && submit()} className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg" />
           </div>
         </div>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
-          <button type="button" onClick={submit} className="px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">{bi('මුරපදය සුරකින්න', 'Save Password')}</button>
+        <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
+          <button type="button" onClick={submit} className="min-h-[44px] px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">{bi('මුරපදය සුරකින්න', 'Save Password')}</button>
         </div>
       </div>
     </div>
@@ -668,11 +699,11 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-3xl w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 className="font-bold text-slate-900">✏️ {bi('සාමාජික තොරතුරු සංස්කරණය', 'Edit Member Details')} ({form.armyNo})</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">✏️ {bi('සාමාජික තොරතුරු සංස්කරණය', 'Edit Member Details')} ({form.armyNo})</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -862,9 +893,9 @@ export const EditMemberModal: React.FC<EditMemberModalProps> = ({
           </div>
         </div>
 
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
-          <button type="button" onClick={handleSave} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('වෙනස්කම් සුරකින්න', 'Save Changes')}</button>
+        <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
+          <button type="button" onClick={handleSave} className="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('වෙනස්කම් සුරකින්න', 'Save Changes')}</button>
         </div>
       </div>
     </div>
@@ -907,11 +938,11 @@ export const EditEstModal: React.FC<EditEstModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+    <div className="fixed inset-0 z-50 bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-lg w-full p-4 sm:p-6 pb-safe shadow-2xl max-h-[92vh] overflow-y-auto space-y-4">
         <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 className="font-bold text-slate-900">✏️ {bi('ආයතන තොරතුරු සංස්කරණය', 'Edit Establishment Details')}</h3>
-          <button type="button" onClick={onClose} className="p-1 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
+          <h3 className="font-bold text-slate-900 text-sm sm:text-base">✏️ {bi('ආයතන තොරතුරු සංස්කරණය', 'Edit Establishment Details')}</h3>
+          <button type="button" onClick={onClose} className="min-w-[44px] min-h-[44px] flex items-center justify-center -mr-2 text-slate-500 hover:text-slate-800 cursor-pointer"><X className="w-5 h-5" /></button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -958,9 +989,9 @@ export const EditEstModal: React.FC<EditEstModalProps> = ({
             <input type="number" min={0} value={form.cadreD} onChange={(e) => setForm({ ...form, cadreD: parseInt(e.target.value, 10) || 0 })} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
           </div>
         </div>
-        <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
-          <button type="button" onClick={handleSave} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('වෙනස්කම් සුරකින්න', 'Save Changes')}</button>
+        <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
+          <button type="button" onClick={onClose} className="min-h-[44px] px-4 py-2 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('අවලංගු කරන්න', 'Cancel')}</button>
+          <button type="button" onClick={handleSave} className="min-h-[44px] px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">{bi('වෙනස්කම් සුරකින්න', 'Save Changes')}</button>
         </div>
       </div>
     </div>

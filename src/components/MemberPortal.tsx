@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CheckSquare, Send, User } from 'lucide-react';
 import {
   ChildEntry,
   MaritalStatusType,
@@ -214,7 +215,8 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
         </div>
       )}
 
-      <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-2">
+      {/* Desktop Tabs */}
+      <div className="hidden md:flex flex-wrap gap-2 border-b border-slate-200 pb-2">
         <button
           type="button"
           onClick={() => setActiveTab('profile')}
@@ -238,6 +240,15 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
             {bi('✅ ඒකකයේ දත්ත තහවුරු කිරීම (In-Charge)', '✅ Unit Verification (In-Charge)')}
           </button>
         )}
+      </div>
+
+      {/* Mobile Compact Member Identity Strip */}
+      <div className="md:hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#1b4332] text-white text-xs">
+        <div className="min-w-0">
+          <div className="font-bold truncate">{m.armyNo} · {getRankName(m.rank)} {m.name}</div>
+          <div className="text-[11px] text-emerald-200 truncate">{est.name}</div>
+        </div>
+        <span className="px-2 py-0.5 rounded bg-white/15 text-[11px] font-semibold shrink-0">{m.trade}</span>
       </div>
 
       {activeTab === 'profile' && (
@@ -268,10 +279,10 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
             </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h4 className="font-bold text-slate-900">{bi('📜 මගේ රාජකාරි ස්ථාන ඉතිහාසය සහ දුෂ්කර සේවා අදියර 2', '📜 My Station History & 2-Stage Difficult Compliance')}</h4>
-              <button type="button" onClick={() => onOpenHistory(m.armyNo)} className="px-3 py-1.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
+              <h4 className="font-bold text-slate-900 text-sm sm:text-base">{bi('📜 මගේ රාජකාරි ස්ථාන ඉතිහාසය සහ දුෂ්කර සේවා අදියර 2', '📜 My Station History & 2-Stage Difficult Compliance')}</h4>
+              <button type="button" onClick={() => onOpenHistory(m.armyNo)} className="w-full sm:w-auto min-h-[44px] sm:min-h-0 px-3.5 py-2 sm:py-1.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
                 {bi('+ පෙර ස්ථානයක් ඇතුළත් කරන්න', '+ Add Past Station')}
               </button>
             </div>
@@ -361,19 +372,19 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
               </div>
             )}
 
-            <button type="button" onClick={handleSaveProfile} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+            <button type="button" onClick={handleSaveProfile} className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
               {bi('💾 මගේ තොරතුරු යාවත්කාලීන කරන්න', '💾 Save Profile Changes')}
             </button>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3">
             <h4 className="font-bold text-slate-900">{bi('🔑 මුරපදය වෙනස් කිරීම', '🔑 Change Password')}</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div><label className="block text-xs font-semibold mb-1">{bi('වත්මන් මුරපදය', 'Current Password')}</label><input type="password" value={curPass} onChange={(e) => setCurPass(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
               <div><label className="block text-xs font-semibold mb-1">{bi('නව මුරපදය', 'New Password')}</label><input type="password" value={newPass} onChange={(e) => setNewPass(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
               <div><label className="block text-xs font-semibold mb-1">{bi('තහවුරු කරන්න', 'Confirm Password')}</label><input type="password" value={confPass} onChange={(e) => setConfPass(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
             </div>
-            <button type="button" onClick={handleChangePassword} className="px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">
+            <button type="button" onClick={handleChangePassword} className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">
               {bi('🔒 මුරපදය යාවත්කාලීන කරන්න', '🔒 Update Password')}
             </button>
           </div>
@@ -430,7 +441,7 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
               <label className="block text-xs font-semibold mb-1">{bi('විශේෂ සටහන්', 'Remarks')}</label>
               <textarea rows={3} value={remarks} onChange={(e) => setRemarks(e.target.value)} className="w-full p-2.5 text-sm border border-slate-300 rounded-lg" />
             </div>
-            <button type="button" onClick={() => void handleApply()} className="px-4 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
+            <button type="button" onClick={() => void handleApply()} className="w-full sm:w-auto min-h-[46px] px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
               {myReq
                 ? bi('🔄 ඉල්ලුම්පත යාවත්කාලීන කරන්න', '🔄 Update Application')
                 : bi('📤 ස්ථාන මාරු ඉල්ලුම්පත යොමු කරන්න', '📤 Submit Transfer Request')}
@@ -451,81 +462,180 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
 
       {activeTab === 'ic' && isIc && (
         <div className="space-y-5">
-          <div className="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
             <h4 className="font-bold text-slate-900 mb-3">{bi('👥 වත්මන් ඒකකයේ සාමාජික නාමලේඛනය', '👥 Current Unit Personnel Roster')}</h4>
-            <table className="w-full text-xs border-collapse border border-slate-200">
-              <thead>
-                <tr className="bg-[#1b4332] text-white">
-                  <th className="p-2 text-left border border-slate-200">Service No</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('නම', 'Name')}</th>
-                  <th className="p-2 text-left border border-slate-200">Trade</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('පැමිණි දිනය', 'Posted Date')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('තහවුරු කිරීම', 'Verification')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('ක්‍රියාමාර්ග', 'Action')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {unitMembers.map((mem) => (
-                  <tr key={mem.armyNo}>
-                    <td className="p-2 border border-slate-200"><b>{mem.armyNo}</b> ({getRankName(mem.rank)})</td>
-                    <td className="p-2 border border-slate-200">{mem.name}</td>
-                    <td className="p-2 border border-slate-200">{mem.trade}</td>
-                    <td className="p-2 border border-slate-200">{mem.postDate}</td>
-                    <td className="p-2 border border-slate-200">{mem.verified ? bi('✅ තහවුරුයි', '✅ Verified') : bi('⏳ අපේක්ෂිතයි', '⏳ Pending')}</td>
-                    <td className="p-2 border border-slate-200">
-                      <button
-                        type="button"
-                        onClick={() => onUpdateMember({ ...mem, verified: !mem.verified })}
-                        className={`px-2.5 py-1 rounded text-white text-[11px] cursor-pointer ${mem.verified ? 'bg-slate-600' : 'bg-emerald-700'}`}
-                      >
-                        {mem.verified ? bi('අවලංගු කරන්න', 'Revoke') : bi('තහවුරු කරන්න', 'Verify')}
-                      </button>
-                    </td>
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-2.5">
+              {unitMembers.map((mem) => (
+                <div key={mem.armyNo} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-900">{getRankName(mem.rank)} {mem.name}</div>
+                      <div className="text-slate-600 tabular-nums">{mem.armyNo} · {mem.trade}</div>
+                    </div>
+                    <span className={`font-semibold ${mem.verified ? 'text-emerald-700' : 'text-amber-700'}`}>
+                      {mem.verified ? bi('✅ තහවුරුයි', '✅ Verified') : bi('⏳ අපේක්ෂිතයි', '⏳ Pending')}
+                    </span>
+                  </div>
+                  <div className="text-[11px] text-slate-500 tabular-nums">
+                    {bi('පැමිණි දිනය:', 'Posted Date:')} {mem.postDate || '-'}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateMember({ ...mem, verified: !mem.verified })}
+                    className={`w-full min-h-[44px] px-3 py-2 rounded-lg text-white text-xs font-semibold cursor-pointer ${mem.verified ? 'bg-slate-600' : 'bg-emerald-700'}`}
+                  >
+                    {mem.verified ? bi('තහවුරු කිරීම අවලංගු කරන්න', 'Revoke Verification') : bi('සාමාජිකයා තහවුරු කරන්න', 'Verify Member')}
+                  </button>
+                </div>
+              ))}
+            </div>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr className="bg-[#1b4332] text-white">
+                    <th className="p-2 text-left border border-slate-200">Service No</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('නම', 'Name')}</th>
+                    <th className="p-2 text-left border border-slate-200">Trade</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('පැමිණි දිනය', 'Posted Date')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('තහවුරු කිරීම', 'Verification')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('ක්‍රියාමාර්ග', 'Action')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {unitMembers.map((mem) => (
+                    <tr key={mem.armyNo}>
+                      <td className="p-2 border border-slate-200"><b>{mem.armyNo}</b> ({getRankName(mem.rank)})</td>
+                      <td className="p-2 border border-slate-200">{mem.name}</td>
+                      <td className="p-2 border border-slate-200">{mem.trade}</td>
+                      <td className="p-2 border border-slate-200">{mem.postDate}</td>
+                      <td className="p-2 border border-slate-200">{mem.verified ? bi('✅ තහවුරුයි', '✅ Verified') : bi('⏳ අපේක්ෂිතයි', '⏳ Pending')}</td>
+                      <td className="p-2 border border-slate-200">
+                        <button
+                          type="button"
+                          onClick={() => onUpdateMember({ ...mem, verified: !mem.verified })}
+                          className={`px-2.5 py-1 rounded text-white text-[11px] cursor-pointer ${mem.verified ? 'bg-slate-600' : 'bg-emerald-700'}`}
+                        >
+                          {mem.verified ? bi('අවලංගු කරන්න', 'Revoke') : bi('තහවුරු කරන්න', 'Verify')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
 
-          <div className="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+          <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5">
             <h4 className="font-bold text-slate-900 mb-3">{bi('📝 ඒකක සාමාජිකයින්ගේ ස්ථාන මාරු ඉල්ලුම්පත්', '📝 Unit Transfer Requests')}</h4>
-            <table className="w-full text-xs border-collapse border border-slate-200">
-              <thead>
-                <tr className="bg-[#1b4332] text-white">
-                  <th className="p-2 text-left border border-slate-200">{bi('අයදුම්කරු', 'Applicant')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('මනාපයන්', 'Preferences')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('හේතුව', 'Reason')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('නිර්දේශය', 'Recommendation')}</th>
-                  <th className="p-2 text-left border border-slate-200">{bi('තීරණය', 'Action')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {unitRequests.length === 0 ? (
-                  <tr><td colSpan={5} className="p-4 text-center text-slate-500">{bi('ඉල්ලුම්පත් නොමැත.', 'No transfer requests found.')}</td></tr>
-                ) : (
-                  unitRequests.map((req) => {
-                    const appMem = getMember(db, req.armyNo);
-                    if (!appMem) return null;
-                    return (
-                      <tr key={req.id}>
-                        <td className="p-2 border border-slate-200"><b>{appMem.armyNo}</b> · {appMem.name}</td>
-                        <td className="p-2 border border-slate-200">1. {getEstablishment(db, req.pref1, lang).name}</td>
-                        <td className="p-2 border border-slate-200">{req.reason}</td>
-                        <td className="p-2 border border-slate-200">{req.icRecommended}</td>
-                        <td className="p-2 border border-slate-200">
-                          <button type="button" onClick={() => onOpenIcModal(req.id)} className="px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] cursor-pointer">
-                            {bi('නිර්දේශය දෙන්න', 'Give Recommendation')}
-                          </button>
-                        </td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
+            {/* Mobile Cards */}
+            <div className="md:hidden space-y-2.5">
+              {unitRequests.length === 0 ? (
+                <div className="p-4 text-center text-xs text-slate-500">{bi('ඉල්ලුම්පත් නොමැත.', 'No transfer requests found.')}</div>
+              ) : (
+                unitRequests.map((req) => {
+                  const appMem = getMember(db, req.armyNo);
+                  if (!appMem) return null;
+                  return (
+                    <div key={req.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                      <div className="font-bold text-slate-900">{appMem.armyNo} · {getRankName(appMem.rank)} {appMem.name}</div>
+                      <div className="text-slate-700"><b>1st Pref:</b> {getEstablishment(db, req.pref1, lang).name}</div>
+                      <div className="text-slate-600">{req.reason}</div>
+                      <div className="text-[11px] font-semibold text-slate-700">{bi('නිර්දේශය:', 'Recommendation:')} {req.icRecommended}</div>
+                      <button
+                        type="button"
+                        onClick={() => onOpenIcModal(req.id)}
+                        className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {bi('නිර්දේශය දෙන්න', 'Give Recommendation')}
+                      </button>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+            {/* Desktop Table */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-xs border-collapse border border-slate-200">
+                <thead>
+                  <tr className="bg-[#1b4332] text-white">
+                    <th className="p-2 text-left border border-slate-200">{bi('අයදුම්කරු', 'Applicant')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('මනාපයන්', 'Preferences')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('හේතුව', 'Reason')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('නිර්දේශය', 'Recommendation')}</th>
+                    <th className="p-2 text-left border border-slate-200">{bi('තීරණය', 'Action')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {unitRequests.length === 0 ? (
+                    <tr><td colSpan={5} className="p-4 text-center text-slate-500">{bi('ඉල්ලුම්පත් නොමැත.', 'No transfer requests found.')}</td></tr>
+                  ) : (
+                    unitRequests.map((req) => {
+                      const appMem = getMember(db, req.armyNo);
+                      if (!appMem) return null;
+                      return (
+                        <tr key={req.id}>
+                          <td className="p-2 border border-slate-200"><b>{appMem.armyNo}</b> · {appMem.name}</td>
+                          <td className="p-2 border border-slate-200">1. {getEstablishment(db, req.pref1, lang).name}</td>
+                          <td className="p-2 border border-slate-200">{req.reason}</td>
+                          <td className="p-2 border border-slate-200">{req.icRecommended}</td>
+                          <td className="p-2 border border-slate-200">
+                            <button type="button" onClick={() => onOpenIcModal(req.id)} className="px-2.5 py-1 rounded bg-amber-600 text-white text-[11px] cursor-pointer">
+                              {bi('නිර්දේශය දෙන්න', 'Give Recommendation')}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}
+
+      {/* Mobile Fixed Bottom Thumb Navigation (Member Portal) */}
+      <nav
+        aria-label={bi('සාමාජික ජංගම මෙනුව', 'Member Mobile Navigation')}
+        className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+      >
+        <div className={`grid h-15 ${isIc ? 'grid-cols-3' : 'grid-cols-2'}`}>
+          <button
+            type="button"
+            onClick={() => setActiveTab('profile')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+              activeTab === 'profile' ? 'text-[#1b4332]' : 'text-slate-500'
+            }`}
+          >
+            <User className="w-5 h-5" />
+            <span>{bi('මගේ තොරතුරු', 'My Profile')}</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('apply')}
+            className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+              activeTab === 'apply' ? 'text-[#1b4332]' : 'text-slate-500'
+            }`}
+          >
+            <Send className="w-5 h-5" />
+            <span>{bi('මාරු ඉල්ලුම්', 'Apply Transfer')}</span>
+          </button>
+          {isIc && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('ic')}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer ${
+                activeTab === 'ic' ? 'text-[#1b4332]' : 'text-slate-500'
+              }`}
+            >
+              <CheckSquare className="w-5 h-5" />
+              <span>{bi('In-Charge', 'In-Charge')}</span>
+            </button>
+          )}
+        </div>
+      </nav>
     </div>
   );
 };

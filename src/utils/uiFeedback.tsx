@@ -53,7 +53,7 @@ export const FeedbackProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       {children}
 
       {/* Toast Stack */}
-      <div className="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+      <div className="fixed bottom-20 md:bottom-4 left-3 right-3 sm:left-auto sm:right-4 z-[100] flex flex-col gap-2 sm:max-w-sm sm:w-full pointer-events-none">
         {toasts.map((t) => (
           <div
             key={t.id}
@@ -76,9 +76,9 @@ export const FeedbackProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             <button
               type="button"
               onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-              className="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+              className="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0 p-1 -m-1"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="w-4 h-4" />
             </button>
           </div>
         ))}
@@ -86,26 +86,26 @@ export const FeedbackProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
       {/* Confirm Dialog */}
       {confirmState && (
-        <div className="fixed inset-0 z-[110] bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-4">
+        <div className="fixed inset-0 z-[110] bg-black/50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="bg-white rounded-t-2xl sm:rounded-xl max-w-md w-full p-5 pb-safe shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-start gap-3">
               <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
               <div className="text-sm font-medium text-slate-900 leading-relaxed">
                 {confirmState.message}
               </div>
             </div>
-            <div className="flex justify-end gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:justify-end gap-2">
               <button
                 type="button"
                 onClick={() => handleConfirmClose(false)}
-                className="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold cursor-pointer"
               >
                 {bi('නැත (Cancel)', 'Cancel')}
               </button>
               <button
                 type="button"
                 onClick={() => handleConfirmClose(true)}
-                className="px-4 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
+                className="min-h-[44px] px-4 py-2.5 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
               >
                 {bi('ඔව්, තහවුරු කරමි', 'Yes, Confirm')}
               </button>

@@ -62,18 +62,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="max-w-4xl mx-auto my-8 px-4">
+    <div className="max-w-4xl mx-auto my-2 sm:my-8 px-1 sm:px-4">
       <div className="grid grid-cols-1 md:grid-cols-12 bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
-        {/* Left Informational Panel */}
-        <div className="md:col-span-6 bg-gradient-to-br from-[#061423] via-[#0a223b] to-[#1b4332] text-white p-8 flex flex-col justify-between">
+        {/* Left Informational Panel (shown second on mobile so login is immediate) */}
+        <div className="order-2 md:order-1 md:col-span-6 bg-gradient-to-br from-[#061423] via-[#0a223b] to-[#1b4332] text-white p-5 sm:p-8 flex flex-col justify-between">
           <div>
             <div className="text-xs font-semibold text-amber-300 tracking-wide mb-2">
               PHARMA AND DISPEN · Management System
             </div>
-            <h2 className="text-2xl font-bold leading-snug text-white">
+            <h2 className="text-xl sm:text-2xl font-bold leading-snug text-white">
               {bi('ඖෂධවේදී සහ ඖෂධ සංයෝජක ස්ථාන මාරු කළමනාකරණ පද්ධතිය', 'Pharmacist & Dispenser Transfer Management System')}
             </h2>
-            <p className="text-sm text-slate-200 mt-3 leading-relaxed">
+            <p className="text-xs sm:text-sm text-slate-200 mt-3 leading-relaxed">
               {bi(
                 'සාමාජික තොරතුරු, ආයතනික සංස්ථා, සේවා ඉතිහාසය, දුෂ්කර සේවා අදියර 2, විශ්‍රාම පුරෝකථනය සහ වාර්ෂික ස්ථාන මාරු මණ්ඩල කටයුතු පහසුවෙන් හා සජීවීව කළමනාකරණය කරන්න.',
                 'Manage staff records, station cadre, service history, 2-stage difficult postings, retirement forecasts, and annual transfer board operations in real time.'
@@ -81,7 +81,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </p>
           </div>
 
-          <div className="my-6 grid grid-cols-2 gap-3 text-xs tabular-nums">
+          <div className="my-5 sm:my-6 grid grid-cols-2 gap-3 text-xs tabular-nums">
             <div className="p-3.5 rounded-xl bg-white/10 border border-white/15">
               <div className="text-slate-300">{bi('මුළු සාමාජිකයින්', 'Total Members')}</div>
               <div className="text-2xl font-bold text-white mt-1">{db.members.length}</div>
@@ -95,16 +95,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
           <button
             type="button"
             onClick={onEnterGuest}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
+            className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition-colors cursor-pointer"
           >
             <BarChart3 className="w-4 h-4" />
             {bi('සංඛ්‍යාලේඛන ප්‍රස්ථාර නරඹන්න (Guest View)', 'View Analytics Charts (Guest Mode)')}
           </button>
         </div>
 
-        {/* Right Login Form */}
-        <div className="md:col-span-6 p-8 flex flex-col justify-center">
-          <div className="mb-6">
+        {/* Right Login Form (shown first on mobile) */}
+        <div className="order-1 md:order-2 md:col-span-6 p-5 sm:p-8 flex flex-col justify-center">
+          <div className="mb-5 sm:mb-6">
             <div className="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 mb-3">
               <Lock className="w-5 h-5" />
             </div>
@@ -125,11 +125,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <label className="block text-xs font-semibold text-slate-700 mb-1.5">Service No / Username</label>
               <input
                 type="text"
+                autoCapitalize="none"
+                autoCorrect="off"
                 value={uName}
                 onChange={(e) => setUName(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                 placeholder={bi('admin හෝ Service No (උදා: S/1001)', 'admin or Service No (e.g. S/1001)')}
-                className="w-full px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-emerald-700 focus:outline-none"
+                className="w-full min-h-[44px] px-3.5 py-2.5 text-sm rounded-lg border border-slate-300 focus:border-emerald-700 focus:outline-none"
               />
             </div>
 
@@ -142,12 +144,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   onChange={(e) => setUPass(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && handleLogin()}
                   placeholder={bi('Password ඇතුළත් කරන්න', 'Enter password')}
-                  className="w-full px-3.5 py-2.5 pr-10 text-sm rounded-lg border border-slate-300 focus:border-emerald-700 focus:outline-none"
+                  className="w-full min-h-[44px] px-3.5 py-2.5 pr-12 text-sm rounded-lg border border-slate-300 focus:border-emerald-700 focus:outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-800 cursor-pointer"
+                  className="absolute right-0 top-0 bottom-0 w-11 flex items-center justify-center text-slate-500 hover:text-slate-800 cursor-pointer"
                   title={bi('මුරපදය පෙන්වන්න/සඟවන්න', 'Show/Hide Password')}
                 >
                   {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -158,7 +160,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="button"
               onClick={handleLogin}
-              className="w-full py-2.5 px-4 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white font-semibold text-sm transition-colors cursor-pointer"
+              className="w-full min-h-[46px] py-2.5 px-4 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white font-semibold text-sm transition-colors cursor-pointer"
             >
               {bi('ඇතුළු වන්න (Login)', 'Login')}
             </button>
@@ -174,7 +176,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="button"
               onClick={onGoRegister}
-              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
               {bi('නව සාමාජිකයෙකු ලෙස ලියාපදිංචි වන්න (Register)', 'Register as New Member')}
@@ -183,7 +185,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <button
               type="button"
               onClick={onOpenFirebaseModal}
-              className="w-full inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition-colors cursor-pointer"
+              className="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium text-xs transition-colors cursor-pointer"
             >
               <Cloud className="w-3.5 h-3.5" />
               {bi('Firebase Cloud Database සකසන්න', 'Configure Firebase Cloud Database')}
@@ -309,16 +311,16 @@ export const RegisterView: React.FC<RegisterViewProps> = ({
   };
 
   return (
-    <div className="max-w-2xl mx-auto my-8 px-4">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-6 sm:p-8">
-        <div className="flex items-center justify-between border-b border-slate-200 pb-4 mb-4">
-          <h3 className="text-lg font-bold text-slate-900">
+    <div className="max-w-2xl mx-auto my-2 sm:my-8 px-1 sm:px-4">
+      <div className="bg-white rounded-2xl border border-slate-200 shadow-lg p-4 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4 mb-4">
+          <h3 className="text-base sm:text-lg font-bold text-slate-900">
             {bi('📝 නව සාමාජික ලියාපදිංචිය', '📝 New Member Registration')}
           </h3>
           <button
             type="button"
             onClick={onBackLogin}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer"
+            className="min-h-[40px] inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer shrink-0"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             {bi('Login පිටුවට', 'Back to Login')}
@@ -526,7 +528,7 @@ export const RegisterView: React.FC<RegisterViewProps> = ({
         <button
           type="button"
           onClick={handleSubmit}
-          className="w-full mt-5 py-2.5 px-4 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white font-semibold text-sm transition-colors cursor-pointer"
+          className="w-full min-h-[48px] mt-5 py-3 px-4 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white font-semibold text-sm transition-colors cursor-pointer"
         >
           {bi('✅ ලියාපදිංචි වී ඇතුළු වන්න (Register & Login)', '✅ Register & Login')}
         </button>

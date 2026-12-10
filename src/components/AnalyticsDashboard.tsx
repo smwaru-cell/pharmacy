@@ -937,7 +937,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowGuide((v) => !v)}
-              className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-2 min-h-[42px] px-3.5 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition-colors cursor-pointer whitespace-nowrap"
             >
               <BookOpen className="w-4 h-4 text-amber-300" />
               {showGuide
@@ -948,7 +948,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={onRefresh}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 {bi('යාවත්කාලීන කරන්න', 'Refresh')}
@@ -959,14 +959,14 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
         {/* Interactive Filter Controls */}
         <div className="mt-5 pt-4 border-t border-white/15 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto">
             <div className="flex flex-wrap items-center gap-1.5 bg-black/25 p-1 rounded-lg">
               {(['All', 'Pharmacist', 'Dispenser', 'Student'] as const).map((t) => (
                 <button
                   key={t}
                   type="button"
                   onClick={() => setTradeFilter(t)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     tradeFilter === t
                       ? 'bg-white text-slate-900 shadow-sm'
                       : 'text-slate-200 hover:text-white'
@@ -989,7 +989,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                   key={cat}
                   type="button"
                   onClick={() => setCategoryFilter(cat)}
-                  className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     categoryFilter === cat
                       ? 'bg-amber-400 text-slate-950 shadow-sm'
                       : 'text-slate-200 hover:text-white'
@@ -1193,7 +1193,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('cadre')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-teal-900 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-teal-900 transition-colors cursor-pointer"
               >
                 {expandedDetails.cadre
                   ? bi('විස්තර සඟවන්න', 'Hide Details')
@@ -1271,7 +1271,35 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="overflow-x-auto pt-2">
+                {/* Mobile Cards for Chart 01 Table */}
+                <div className="md:hidden space-y-2 pt-2 tabular-nums">
+                  {analytics.stationRows.map((r) => (
+                    <div key={r.est.id} className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-bold text-slate-900">{r.est.name}</div>
+                        <span className={`font-bold shrink-0 ${r.diff < 0 ? 'text-rose-700' : r.diff > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
+                          {r.diff === 0
+                            ? bi('සම්පූර්ණ (0)', 'Balanced (0)')
+                            : r.diff > 0
+                              ? bi(`අතිරික්ත +${r.diff}`, `Surplus +${r.diff}`)
+                              : bi(`හිඟ -${Math.abs(r.diff)}`, `Shortage -${Math.abs(r.diff)}`)}
+                        </span>
+                      </div>
+                      <div className="text-[11px] text-slate-500">{getCategoryLabel(r.est.category, lang)}</div>
+                      <div className="grid grid-cols-3 gap-2 pt-1 border-t border-slate-200/70 text-[11px]">
+                        <div>Pharma: <b>{r.actualP}/{r.cadreP}</b></div>
+                        <div>Disp: <b>{r.actualD}/{r.cadreD}</b></div>
+                        <div>
+                          {bi('මුළු:', 'Total:')} <b>{r.totalActual}/{r.totalCadre}</b>
+                          {r.actualS > 0 && <span className="ml-1 text-amber-700">(🎓{r.actualS})</span>}
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table for Chart 01 */}
+                <div className="hidden md:block overflow-x-auto pt-2">
                   <table className="w-full text-xs border-collapse border border-slate-200">
                     <thead>
                       <tr className="bg-slate-100 text-slate-800">
@@ -1345,7 +1373,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('trade')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
               >
                 {expandedDetails.trade ? bi('විස්තර සඟවන්න', 'Hide Details') : bi('විස්තර බලන්න', 'Show Details')}
                 {expandedDetails.trade ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1415,7 +1443,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('diff')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
               >
                 {expandedDetails.diff ? bi('විස්තර සඟවන්න', 'Hide Details') : bi('විස්තර බලන්න', 'Show Details')}
                 {expandedDetails.diff ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1477,7 +1505,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('transfer')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
               >
                 {expandedDetails.transfer ? bi('විස්තර සඟවන්න', 'Hide Details') : bi('විස්තර බලන්න', 'Show Details')}
                 {expandedDetails.transfer ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1537,7 +1565,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('district')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-800 transition-colors cursor-pointer"
               >
                 {expandedDetails.district ? bi('විස්තර සඟවන්න', 'Hide Details') : bi('විස්තර බලන්න', 'Show Details')}
                 {expandedDetails.district ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -1621,7 +1649,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => toggleDetail('retire')}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-pink-900 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-pink-900 transition-colors cursor-pointer"
               >
                 {expandedDetails.retire
                   ? bi('විස්තර සඟවන්න', 'Hide Details')
@@ -1668,42 +1696,71 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
                 </div>
 
                 {analytics.upcomingRetirees.length > 0 && (
-                  <div className="overflow-x-auto pt-1">
-                    <table className="w-full text-xs border-collapse border border-slate-200">
-                      <thead>
-                        <tr className="bg-slate-100 text-slate-800">
-                          <th className="p-2.5 text-left border border-slate-200">{bi('විශ්‍රාම වසර', 'Retire Year')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('Service No & නම', 'Service No & Name')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('වෘත්තිය', 'Trade')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('වත්මන් ස්ථානය', 'Current Station')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('සේවා කාල නීතිය', 'Service Rule')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('විශ්‍රාම පූර්ව නිවාඩු', 'Pre-Retirement Leave')}</th>
-                          <th className="p-2.5 text-left border border-slate-200">{bi('නියමිත විශ්‍රාම දිනය', 'Retirement Date')}</th>
-                        </tr>
-                      </thead>
-                      <tbody className="tabular-nums">
-                        {analytics.upcomingRetirees.map((item) => {
-                          const m = item.member;
-                          const est = getEstablishment(db, m.unitId, lang);
-                          return (
-                            <tr key={m.armyNo} className="hover:bg-slate-50">
-                              <td className="p-2.5 border border-slate-200 font-bold text-pink-800">{item.retireYear}</td>
-                              <td className="p-2.5 border border-slate-200">
-                                <b>{m.armyNo}</b> · {getRankName(m.rank)} {m.name}
-                              </td>
-                              <td className="p-2.5 border border-slate-200">{m.trade}</td>
-                              <td className="p-2.5 border border-slate-200">{est.name}</td>
-                              <td className="p-2.5 border border-slate-200">
-                                {m.gender === 'Female' ? bi('කාන්තා (වසර 20)', 'Female (20 yrs)') : bi('පිරිමි (වසර 22)', 'Male (22 yrs)')}
-                              </td>
-                              <td className="p-2.5 border border-slate-200 text-amber-800 font-medium">{item.pensionLeaveStartStr}</td>
-                              <td className="p-2.5 border border-slate-200 font-bold text-slate-900">{item.retireDateStr}</td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                  <>
+                    {/* Mobile Cards for Retirees */}
+                    <div className="md:hidden space-y-2 pt-1 tabular-nums">
+                      {analytics.upcomingRetirees.map((item) => {
+                        const m = item.member;
+                        const est = getEstablishment(db, m.unitId, lang);
+                        return (
+                          <div key={m.armyNo} className="p-3 rounded-lg border border-slate-200 bg-slate-50/70 space-y-1 text-xs">
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="font-bold text-slate-900">{getRankName(m.rank)} {m.name}</div>
+                                <div className="text-[11px] text-slate-500">{m.armyNo} · {m.trade} · {est.name}</div>
+                              </div>
+                              <span className="font-bold text-pink-800 shrink-0">{item.retireYear}</span>
+                            </div>
+                            <div className="text-[11px] text-slate-600">
+                              {m.gender === 'Female' ? bi('කාන්තා (වසර 20)', 'Female (20 yrs)') : bi('පිරිමි (වසර 22)', 'Male (22 yrs)')}
+                            </div>
+                            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70 text-[11px]">
+                              <div><span className="text-slate-500">{bi('පූර්ව නිවාඩු:', 'Pre-Leave:')}</span> <b className="text-amber-800">{item.pensionLeaveStartStr}</b></div>
+                              <div><span className="text-slate-500">{bi('විශ්‍රාම දිනය:', 'Retire:')}</span> <b className="text-slate-900">{item.retireDateStr}</b></div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Desktop Table for Retirees */}
+                    <div className="hidden md:block overflow-x-auto pt-1">
+                      <table className="w-full text-xs border-collapse border border-slate-200">
+                        <thead>
+                          <tr className="bg-slate-100 text-slate-800">
+                            <th className="p-2.5 text-left border border-slate-200">{bi('විශ්‍රාම වසර', 'Retire Year')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('Service No & නම', 'Service No & Name')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('වෘත්තිය', 'Trade')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('වත්මන් ස්ථානය', 'Current Station')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('සේවා කාල නීතිය', 'Service Rule')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('විශ්‍රාම පූර්ව නිවාඩු', 'Pre-Retirement Leave')}</th>
+                            <th className="p-2.5 text-left border border-slate-200">{bi('නියමිත විශ්‍රාම දිනය', 'Retirement Date')}</th>
+                          </tr>
+                        </thead>
+                        <tbody className="tabular-nums">
+                          {analytics.upcomingRetirees.map((item) => {
+                            const m = item.member;
+                            const est = getEstablishment(db, m.unitId, lang);
+                            return (
+                              <tr key={m.armyNo} className="hover:bg-slate-50">
+                                <td className="p-2.5 border border-slate-200 font-bold text-pink-800">{item.retireYear}</td>
+                                <td className="p-2.5 border border-slate-200">
+                                  <b>{m.armyNo}</b> · {getRankName(m.rank)} {m.name}
+                                </td>
+                                <td className="p-2.5 border border-slate-200">{m.trade}</td>
+                                <td className="p-2.5 border border-slate-200">{est.name}</td>
+                                <td className="p-2.5 border border-slate-200">
+                                  {m.gender === 'Female' ? bi('කාන්තා (වසර 20)', 'Female (20 yrs)') : bi('පිරිමි (වසර 22)', 'Male (22 yrs)')}
+                                </td>
+                                <td className="p-2.5 border border-slate-200 text-amber-800 font-medium">{item.pensionLeaveStartStr}</td>
+                                <td className="p-2.5 border border-slate-200 font-bold text-slate-900">{item.retireDateStr}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </div>
             )}
@@ -1727,7 +1784,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             <button
               type="button"
               onClick={() => toggleDetail('leaves')}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-blue-900 transition-colors cursor-pointer shrink-0"
+              className="inline-flex items-center gap-1.5 min-h-[42px] px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-blue-900 transition-colors cursor-pointer shrink-0"
             >
               {expandedDetails.leaves ? bi('විස්තර සඟවන්න', 'Hide Details') : bi('විස්තර බලන්න', 'Show Details')}
               {expandedDetails.leaves ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}

@@ -98,12 +98,12 @@ export const CadreTab: React.FC<CadreTabProps> = ({ db, isGuest, onImportCsv, on
             )}
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onDownloadCsv} className="px-3.5 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold cursor-pointer">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
+          <button type="button" onClick={onDownloadCsv} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold cursor-pointer">
             📥 {bi('Cadre Excel/CSV බාගන්න', 'Download Cadre CSV')}
           </button>
           {!isGuest && (
-            <label className="px-3.5 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer">
+            <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer">
               📤 {bi('Excel/CSV මඟින් Update කරන්න', 'Update via CSV')}
               <input type="file" accept=".csv" className="hidden" onChange={onImportCsv} />
             </label>
@@ -111,7 +111,65 @@ export const CadreTab: React.FC<CadreTabProps> = ({ db, isGuest, onImportCsv, on
         </div>
       </div>
 
-      <div className="overflow-x-auto">
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-2.5 tabular-nums">
+        {db.establishments.map((est) => {
+          const pharms = db.members.filter((m) => m.unitId === est.id && m.trade === 'Pharmacist');
+          const disps = db.members.filter((m) => m.unitId === est.id && m.trade === 'Dispenser');
+          const students = db.members.filter((m) => m.unitId === est.id && m.trade === 'Student');
+          const ic = getUnitInCharge(db, est.id);
+
+          const statusBadge = (curr: number, cadre: number) => {
+            if (curr === cadre) return <span className="text-emerald-700 font-semibold">· {bi('සම්පූර්ණයි', 'Filled')}</span>;
+            if (curr > cadre) return <span className="text-amber-700 font-semibold">· {bi('අතිරික්ත', 'Excess')} (+{curr - cadre})</span>;
+            return <span className="text-rose-700 font-semibold">· {bi('හිඟයි', 'Vacancy')} (-{cadre - curr})</span>;
+          };
+
+          return (
+            <div key={est.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="font-bold text-sm text-slate-900 leading-snug">{formatEstablishmentName(est.name, lang)}</div>
+                  {est.location && <div className="text-[11px] text-slate-500 mt-0.5">📍 {est.location}</div>}
+                </div>
+                <div className="shrink-0"><CategoryText category={est.category} detailed /></div>
+              </div>
+              {(students.length > 0 || isCourseEstablishment(est)) && (
+                <div className="text-[11px] text-blue-700 font-semibold">
+                  🎓 {bi('පාඨමාලා ශිෂ්‍ය (Students):', 'Course Students:')} {students.length}
+                </div>
+              )}
+              <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t border-slate-200/80">
+                <div>
+                  <div className="text-[11px] text-slate-500">Pharmacists</div>
+                  <div className="font-semibold text-slate-900">
+                    <b>{est.cadreP}</b> / <b>{pharms.length}</b> {statusBadge(pharms.length, est.cadreP)}
+                  </div>
+                </div>
+                <div>
+                  <div className="text-[11px] text-slate-500">Dispensers</div>
+                  <div className="font-semibold text-slate-900">
+                    <b>{est.cadreD}</b> / <b>{disps.length}</b> {statusBadge(disps.length, est.cadreD)}
+                  </div>
+                </div>
+              </div>
+              <div className="text-xs pt-1 border-t border-slate-200/80">
+                <span className="text-slate-500">{bi('වත්මන් In-Charge:', 'Current In-Charge:')} </span>
+                {ic ? (
+                  <span className="text-slate-900">
+                    <b>{getRankName(ic.rank)} {ic.name}</b> <span className="text-slate-500">({ic.armyNo})</span>
+                  </span>
+                ) : (
+                  <span className="text-slate-400">({bi('පත් කර නොමැත', 'Not Assigned')})</span>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-xs border-collapse border border-slate-200">
           <thead>
             <tr className="bg-[#1b4332] text-white">
@@ -309,17 +367,17 @@ export const RankCadreTab: React.FC<RankCadreTabProps> = ({ db, trade, isGuest, 
               )}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={handleDownloadCsv} className="px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
+            <button type="button" onClick={handleDownloadCsv} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
               📥 {bi('Excel/CSV බාගන්න', 'Download CSV')}
             </button>
             {!isGuest && (
               <>
-                <label className="px-3.5 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
+                <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
                   📤 {bi('Excel/CSV Upload කරන්න', 'Upload CSV')}
                   <input type="file" accept=".csv" className="hidden" onChange={handleUploadCsv} />
                 </label>
-                <button type="button" onClick={handleSaveManual} className="px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                <button type="button" onClick={handleSaveManual} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
                   💾 {bi('සංස්ථා සුරකින්න', 'Save Cadre')}
                 </button>
               </>
@@ -345,7 +403,57 @@ export const RankCadreTab: React.FC<RankCadreTabProps> = ({ db, trade, isGuest, 
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+      {/* Mobile Cards */}
+      <div className="md:hidden space-y-2.5 tabular-nums">
+        {rows.map(({ r, approved, actual, rankMembers }) => {
+          const diff = approved - actual;
+          return (
+            <div key={r.code} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5">
+              <div className="flex items-start justify-between gap-2">
+                <div className="font-bold text-sm text-slate-900">{lang === 'si' ? r.label : getRankName(r.code)}</div>
+                <div className="text-xs font-semibold shrink-0">
+                  {diff === 0 ? (
+                    <span className="text-emerald-700">✅ {bi('සම්පූර්ණයි (0)', 'Filled (0)')}</span>
+                  ) : diff > 0 ? (
+                    <span className="text-rose-700">⚠️ {bi('පුරප්පාඩු', 'Vacancies')} {diff}</span>
+                  ) : (
+                    <span className="text-amber-700">➕ {bi('අතිරික්ත', 'Excess')} +{Math.abs(diff)}</span>
+                  )}
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3 items-center pt-1 border-t border-slate-100 text-xs">
+                <div>
+                  <span className="block text-[11px] text-slate-500 mb-1">{bi('අනුමත සංස්ථාව', 'Approved Cadre')}</span>
+                  {isGuest ? (
+                    <b className="text-base text-slate-900">{approved}</b>
+                  ) : (
+                    <input
+                      type="number"
+                      min={0}
+                      value={approved}
+                      onChange={(e) => setDraftCounts((prev) => ({ ...prev, [r.code]: Math.max(0, parseInt(e.target.value, 10) || 0) }))}
+                      className="w-24 min-h-[44px] px-2.5 py-1.5 text-center font-bold border border-slate-300 rounded-lg"
+                    />
+                  )}
+                </div>
+                <div>
+                  <span className="block text-[11px] text-slate-500 mb-1">{bi('දැනට සිටින ගණන', 'Current Strength')}</span>
+                  <span className="text-lg font-bold text-slate-900">{actual}</span>
+                </div>
+              </div>
+              {rankMembers.length > 0 && (
+                <div className="text-xs text-slate-600 pt-1.5 border-t border-slate-100 leading-relaxed">
+                  <span className="text-slate-500">{bi('සාමාජිකයින්:', 'Personnel:')} </span>
+                  {rankMembers.map((m) => `${m.armyNo} (${m.name})`).join(' · ')}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Desktop Table */}
+      <div className="hidden md:block bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
         <table className="w-full text-xs border-collapse border border-slate-200">
           <thead>
             <tr className="bg-[#1b4332] text-white">
@@ -484,19 +592,19 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
           <h3 className="text-lg font-bold text-slate-900">📋 {bi('වාර්ෂික ස්ථාන මාරු මණ්ඩලය (Transfer Board)', 'Annual Transfer Board')}</h3>
           <p className="text-xs text-slate-600 mt-0.5">{bi('සේවා කාල සුදුසුකම් සහ ස්ථාන මාරු ඉල්ලුම්පත් පරීක්ෂා කිරීම', 'Review transfer eligibility and member transfer applications')}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
           {!isGuest && (
             <button
               type="button"
               onClick={onTogglePublish}
-              className={`px-3.5 py-2 rounded-lg text-white text-xs font-semibold cursor-pointer ${db.isPublished ? 'bg-slate-600' : 'bg-emerald-700'}`}
+              className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg text-white text-xs font-semibold cursor-pointer ${db.isPublished ? 'bg-slate-600' : 'bg-emerald-700'}`}
             >
               {db.isPublished
                 ? bi('🔄 Publish අවලංගු කරන්න', '🔄 Unpublish List')
                 : bi('📢 අවසන් ලැයිස්තුව Publish කරන්න', '📢 Publish Final List')}
             </button>
           )}
-          <button type="button" onClick={doExport} className="px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+          <button type="button" onClick={doExport} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
             📥 {bi('Excel බාගන්න', 'Export CSV')}
           </button>
         </div>
@@ -508,9 +616,57 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3">
         <h4 className="font-bold text-slate-900 text-sm">1. {bi('සේවා කාලය සම්පූර්ණ වූවන් (සාමාන්‍ය වසර 3 / දුෂ්කර මාස 6)', 'Due for Transfer (Normal 3 Yrs / Difficult 6 Mos)')}</h4>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Cards for Due List */}
+        <div className="md:hidden space-y-2.5 tabular-nums">
+          {dueList.length === 0 ? (
+            <div className="p-4 text-center text-xs text-slate-500 border border-slate-200 rounded-lg">
+              {bi('සේවා කාලය සම්පූර්ණ කළ සාමාජිකයින් නොමැත.', 'No personnel currently due for transfer.')}
+            </div>
+          ) : (
+            dueList.map((m) => {
+              const est = getEstablishment(db, m.unitId, lang);
+              const dur = calcDuration(m.postDate, undefined, lang);
+              const isMotherUnder3 = checkChildUnder3(m);
+              const srv = calcFullServiceRecord(db, m, lang);
+              const nearestEstName = getEstablishment(db, m.nearestUnitId, lang).name;
+              const couple = checkCoupleProximity(db, m, lang);
+
+              return (
+                <div key={m.armyNo} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-slate-900">{getRankName(m.rank)} {m.name}</div>
+                      <div className="text-[11px] text-slate-500">{m.armyNo} · {m.trade}</div>
+                    </div>
+                    <span className="font-bold text-amber-800 shrink-0">{dur.text}</span>
+                  </div>
+                  <div className="space-y-1 text-slate-700 pt-1 border-t border-slate-200/80">
+                    <div><span className="text-slate-500">{bi('වත්මන් ස්ථානය:', 'Current:')}</span> <b>{est.name}</b></div>
+                    <div><span className="text-slate-500">{bi('නිවසට ආසන්න:', 'Nearest:')}</span> <b>{nearestEstName}</b> ({m.nearestCity || m.district || '-'})</div>
+                    <div><StageStatusText srv={srv} /></div>
+                    <div className="flex flex-wrap gap-2 items-center">
+                      {isMotherUnder3
+                        ? <span className="text-pink-700 font-semibold">⚠️ {bi('මවක් (<3)', 'Mother (<3y)')}</span>
+                        : srv.coveredBySpouse
+                          ? <span className="text-purple-700 font-semibold">🛡️ {bi('සහකරු ආවරණය', 'Spouse Covered')}</span>
+                          : <span className="text-emerald-700">{bi('සාමාන්‍ය', 'Standard')}</span>}
+                      {couple.isCouple && couple.spouse && <span className="text-blue-700">· 👫 {couple.spouse.armyNo}</span>}
+                    </div>
+                  </div>
+                  <button type="button" onClick={() => onOpenHistory(m.armyNo)} className="w-full min-h-[44px] rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+                    📜 {bi('ඉතිහාසය බලන්න', 'View History')}
+                  </button>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table for Due List */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-xs border-collapse border border-slate-200">
             <thead>
               <tr className="bg-[#1b4332] text-white">
@@ -568,9 +724,85 @@ export const TransferBoardTab: React.FC<TransferBoardTabProps> = ({
         </div>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+      <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 space-y-3">
         <h4 className="font-bold text-slate-900 text-sm">2. {bi('ස්ථාන මාරු ඉල්ලුම්පත් (Transfer Requests)', 'Transfer Requests')}</h4>
-        <div className="overflow-x-auto">
+
+        {/* Mobile Cards for Transfer Requests */}
+        <div className="md:hidden space-y-3 tabular-nums">
+          {sortedRequests.length === 0 ? (
+            <div className="p-4 text-center text-xs text-slate-500 border border-slate-200 rounded-lg">
+              {bi('ස්ථාන මාරු ඉල්ලුම්පත් කිසිවක් ඉදිරිපත් කර නොමැත.', 'No transfer requests have been submitted yet.')}
+            </div>
+          ) : (
+            sortedRequests.map((req) => {
+              const m = getMember(db, req.armyNo);
+              if (!m) return null;
+              const curEst = getEstablishment(db, m.unitId, lang);
+              const p1 = getEstablishment(db, req.pref1, lang).name;
+              const p2 = getEstablishment(db, req.pref2, lang).name;
+              const p3 = getEstablishment(db, req.pref3, lang).name;
+              const srv = calcFullServiceRecord(db, m, lang);
+              const nearestEst = getEstablishment(db, m.nearestUnitId, lang);
+              const couple = checkCoupleProximity(db, m, lang);
+
+              return (
+                <div key={req.id} className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-bold text-sm text-slate-900">{getRankName(m.rank)} {m.name}</div>
+                      <div className="text-[11px] text-slate-500">{m.armyNo} · {m.trade} · {curEst.name}</div>
+                    </div>
+                  </div>
+                  <div className="space-y-1 text-slate-700 pt-1 border-t border-slate-200/80">
+                    <div>1. <b>{p1}</b> {req.pref1 === m.nearestUnitId && <span className="text-emerald-700 font-semibold">⭐</span>}</div>
+                    <div>2. {p2}</div>
+                    <div>3. {p3}</div>
+                    <div><span className="text-slate-500">{bi('ආසන්නතම:', 'Nearest:')}</span> <b>{nearestEst.name}</b> ({m.nearestCity || '-'})</div>
+                    {couple.isCouple && couple.spouse && (
+                      <div className="text-[11px] text-blue-700">
+                        👫 {couple.spouse.armyNo} · {couple.eitherAtNearest ? bi('ආසන්නයේ සිටී', 'One near home') : bi('දෙදෙනාම ඈතයි', 'Both far')}
+                      </div>
+                    )}
+                    <div><StageStatusText srv={srv} /></div>
+                    <div>
+                      <span className="text-slate-500">{bi('හේතුව:', 'Reason:')}</span> <b>{req.reason}</b>
+                      {req.remarks && <span className="text-slate-500"> · {req.remarks}</span>}
+                    </div>
+                    <div className="text-[11px]">
+                      In-Charge: {req.icRecommended === 'Recommended'
+                        ? `✅ ${bi('නිර්දේශිතයි', 'Recommended')}`
+                        : req.icRecommended === 'Not Recommended'
+                          ? `❌ ${bi('නිර්දේශ නොවේ', 'Not Recommended')}`
+                          : bi('අපේක්ෂිතයි', 'Pending')}
+                    </div>
+                    <div className="pt-1">
+                      {req.boardStatus === 'Approved' ? (
+                        <span className="text-emerald-800 font-bold">{bi('අනුමතයි', 'Approved')} → {getEstablishment(db, req.allocatedUnitId, lang).name}</span>
+                      ) : req.boardStatus === 'Rejected' ? (
+                        <span className="text-rose-700 font-bold">{bi('ප්‍රතික්ෂේපයි', 'Rejected')}</span>
+                      ) : req.boardStatus === 'Deferred' ? (
+                        <span className="text-amber-700 font-bold">{bi('කල් තබන ලදී', 'Deferred')}</span>
+                      ) : (
+                        <span className="text-slate-500">{bi('තීරණයක් ගෙන නැත', 'Pending Decision')}</span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 pt-1">
+                    <button type="button" onClick={() => onOpenHistory(m.armyNo)} className="min-h-[44px] rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+                      📜 {bi('ඉතිහාසය', 'History')}
+                    </button>
+                    <button type="button" onClick={() => onOpenBoardModal(req.id)} className={`min-h-[44px] rounded-lg text-white text-xs font-semibold cursor-pointer ${isGuest ? 'bg-slate-700' : 'bg-amber-600'}`}>
+                      {isGuest ? `👁️ ${bi('විස්තර', 'View')}` : bi('මණ්ඩල තීරණය', 'Board Decision')}
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table for Transfer Requests */}
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-xs border-collapse border border-slate-200">
             <thead>
               <tr className="bg-[#1b4332] text-white">
@@ -912,11 +1144,11 @@ export const MembersTab: React.FC<MembersTabProps> = ({
               )}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
             <button
               type="button"
               onClick={() => exportMembersCsv(db, lang)}
-              className="px-3 py-1.5 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold cursor-pointer"
+              className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-800 text-white text-xs font-semibold cursor-pointer"
             >
               📥 {bi('සාමාජික CSV බාගන්න', 'Export Members CSV')}
             </button>
@@ -924,7 +1156,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
               <button
                 type="button"
                 onClick={() => setBulkOpen((p) => !p)}
-                className="px-3.5 py-1.5 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
               >
                 {bulkOpen ? bi('▲ Bulk Import වසන්න', '▲ Close Bulk Import') : bi('📤 Excel / CSV Bulk Import විවෘත කරන්න', '📤 Open Excel / CSV Bulk Import')}
               </button>
@@ -1131,25 +1363,25 @@ export const MembersTab: React.FC<MembersTabProps> = ({
               </div>
             )}
           </div>
-          <button type="button" onClick={handleCreate} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ {bi('සාමාජිකයා ඇතුළත් කරන්න', 'Add Member')}</button>
+          <button type="button" onClick={handleCreate} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ {bi('සාමාජිකයා ඇතුළත් කරන්න', 'Add Member')}</button>
         </div>
       )}
 
       {/* Search & Filter */}
       <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-bold text-slate-900">🔍 {bi('සාමාජිකයින් සෙවීම සහ පෙරීම', 'Search & Filter Members')}</span>
-          <button type="button" onClick={() => { setSearch(''); setFilterTrade(''); setFilterUnit(''); }} className="px-2.5 py-1 rounded bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('පෙරහන් ඉවත් කරන්න', 'Reset Filters')}</button>
+          <button type="button" onClick={() => { setSearch(''); setFilterTrade(''); setFilterUnit(''); }} className="min-h-[38px] px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold cursor-pointer">{bi('පෙරහන් ඉවත් කරන්න', 'Reset Filters')}</button>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={bi('Service No / නම / දුරකථන / නගරය...', 'Service No / Name / Phone / City...')} className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg" />
-          <select value={filterTrade} onChange={(e) => setFilterTrade(e.target.value)} className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg">
+          <input type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={bi('Service No / නම / දුරකථන / නගරය...', 'Service No / Name / Phone / City...')} className="px-3 py-2 text-sm border border-slate-300 rounded-lg" />
+          <select value={filterTrade} onChange={(e) => setFilterTrade(e.target.value)} className="px-3 py-2 text-sm border border-slate-300 rounded-lg">
             <option value="">{bi('සියලුම Trade (All)', 'All Trades')}</option>
             <option value="Pharmacist">{bi('Pharmacist (ඖෂධවේදී)', 'Pharmacist')}</option>
             <option value="Dispenser">{bi('Dispenser (ඖෂධ සංයෝජක)', 'Dispenser')}</option>
             <option value="Student">{bi('Student (ශිෂ්‍ය / පාඨමාලා)', 'Student')}</option>
           </select>
-          <select value={filterUnit} onChange={(e) => setFilterUnit(e.target.value)} className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg">
+          <select value={filterUnit} onChange={(e) => setFilterUnit(e.target.value)} className="px-3 py-2 text-sm border border-slate-300 rounded-lg">
             <option value="">{bi('සියලුම ස්ථාන (All Stations)', 'All Stations')}</option>
             {db.establishments.map((est) => <option key={est.id} value={est.id}>{formatEstablishmentName(est.name, lang)}</option>)}
           </select>
@@ -1161,8 +1393,77 @@ export const MembersTab: React.FC<MembersTabProps> = ({
         </div>
       </div>
 
-      {/* Members Table */}
-      <div className="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+      {/* Mobile Member Cards */}
+      <div className="md:hidden space-y-3 tabular-nums">
+        {filtered.length === 0 ? (
+          <div className="bg-white rounded-xl border border-slate-200 p-6 text-center text-xs text-slate-500">
+            {bi('සාමාජිකයින් හමු නොවීය.', 'No matching members found.')}
+          </div>
+        ) : (
+          filtered.map((m) => {
+            const est = getEstablishment(db, m.unitId, lang);
+            const nearestEst = getEstablishment(db, m.nearestUnitId, lang);
+            const srv = calcFullServiceRecord(db, m, lang);
+            const couple = checkCoupleProximity(db, m, lang);
+            const rInfo = calcRetirementInfo(m);
+            const memChildren = getMemberChildren(m);
+
+            return (
+              <div key={m.armyNo} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="font-bold text-sm text-slate-900 leading-snug">{getRankName(m.rank)} {m.name}</div>
+                    <div className="text-[11px] text-slate-500 mt-0.5">{m.armyNo} · {m.trade}</div>
+                  </div>
+                  <div className="font-semibold shrink-0">
+                    {m.verified
+                      ? <span className="text-emerald-700">✅ {bi('තහවුරුයි', 'Verified')}</span>
+                      : <span className="text-amber-700">⏳ {bi('අපේක්ෂිතයි', 'Pending')}</span>}
+                  </div>
+                </div>
+
+                <div className="space-y-1 text-slate-700 pt-1.5 border-t border-slate-100">
+                  <div><span className="text-slate-500">{bi('වත්මන් ස්ථානය:', 'Current:')}</span> <b>{est.name}</b></div>
+                  <div><span className="text-slate-500">{bi('නිවසට ආසන්න:', 'Nearest:')}</span> <b>{nearestEst.name}</b> ({m.nearestCity || m.district || '-'})</div>
+                  {m.phone && (
+                    <div>
+                      <span className="text-slate-500">{bi('දුරකථන:', 'Phone:')}</span>{' '}
+                      <a href={`tel:${m.phone}`} className="text-blue-700 font-semibold underline">{m.phone}</a>
+                    </div>
+                  )}
+                  <div><StageStatusText srv={srv} /></div>
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+                    {rInfo.hasDate && <span className="text-slate-500">{bi('විශ්‍රාම:', 'Retire:')} {rInfo.retireYear}</span>}
+                    {couple.isCouple && couple.spouse && <span className="text-blue-700">👫 {couple.spouse.armyNo}</span>}
+                    {memChildren.length > 0 && <span className="text-pink-800">👶 {bi('දරුවන්:', 'Children:')} {memChildren.length}</span>}
+                    {isOnMaternityLeave(m) && <span className="text-pink-700 font-semibold">🤱 {bi('ප්‍රසූත නිවාඩු', 'Maternity Leave')}</span>}
+                    {isOnPreRetirementLeave(m) && <span className="text-amber-700 font-semibold">🏖️ {bi('විශ්‍රාම පූර්ව නිවාඩු', 'Pre-Retirement')}</span>}
+                  </div>
+                </div>
+
+                <div className={`grid gap-2 pt-1 ${isGuest ? 'grid-cols-1' : 'grid-cols-3'}`}>
+                  {!isGuest && (
+                    <button type="button" onClick={() => onOpenEditMember(m.armyNo)} className="min-h-[44px] rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">
+                      ✏️ {bi('සංස්කරණය', 'Edit')}
+                    </button>
+                  )}
+                  <button type="button" onClick={() => onOpenHistory(m.armyNo)} className="min-h-[44px] rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+                    📜 {bi('ඉතිහාසය', 'History')}
+                  </button>
+                  {!isGuest && (
+                    <button type="button" onClick={() => onDeleteMember(m.armyNo)} className="min-h-[44px] rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">
+                      {bi('ඉවත් කරන්න', 'Delete')}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Desktop Members Table */}
+      <div className="hidden md:block bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
         <table className="w-full text-xs border-collapse border border-slate-200">
           <thead>
             <tr className="bg-[#1b4332] text-white">
@@ -1282,10 +1583,10 @@ export const EstablishmentsTab: React.FC<EstablishmentsTabProps> = ({
           <h4 className="font-bold text-slate-900">📊 {bi('Excel / CSV මඟින් ආයතන හා අනුමත සංඛ්‍යාවන් ඇතුළත් කිරීම', 'Bulk Import Establishments & Cadre via CSV')}</h4>
           <p className="text-xs text-slate-600 mt-0.5">{bi('Microsoft Excel මඟින් ආයතන හා අනුමත සංස්ථා සකසා Import කළ හැක.', 'Prepare establishment records and approved cadre figures in Excel and import as CSV.')}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={onDownloadCsv} className="px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">📥 {bi('Excel/CSV Template බාගන්න', 'Download CSV Template')}</button>
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2 w-full sm:w-auto">
+          <button type="button" onClick={onDownloadCsv} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">📥 {bi('Excel/CSV Template බාගන්න', 'Download CSV Template')}</button>
           {!isGuest && (
-            <label className="px-3.5 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
+            <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">
               📤 {bi('Excel/CSV Upload (Import)', 'Upload CSV')}
               <input type="file" accept=".csv" className="hidden" onChange={onImportCsv} />
             </label>
@@ -1320,11 +1621,48 @@ export const EstablishmentsTab: React.FC<EstablishmentsTabProps> = ({
             <div><label className="block text-xs font-semibold mb-1">{bi('අනුමත Dispensers', 'Approved Dispensers')}</label><input type="number" min={0} value={cadreD} onChange={(e) => setCadreD(parseInt(e.target.value, 10) || 0)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
             <div><label className="block text-xs font-semibold mb-1">{bi('විශේෂ සටහන්', 'Remarks')}</label><input type="text" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={bi('සටහන්...', 'Remarks...')} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
           </div>
-          <button type="button" onClick={handleAdd} className="px-4 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ {bi('ආයතනය එක් කරන්න', 'Add Establishment')}</button>
+          <button type="button" onClick={handleAdd} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">+ {bi('ආයතනය එක් කරන්න', 'Add Establishment')}</button>
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
+      {/* Mobile Establishment Cards */}
+      <div className="md:hidden space-y-2.5 tabular-nums">
+        {db.establishments.map((est) => (
+          <div key={est.id} className="bg-white rounded-xl border border-slate-200 p-4 space-y-2 text-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <div className="font-bold text-sm text-slate-900 leading-snug">{formatEstablishmentName(est.name, lang)}</div>
+                {est.location && <div className="text-[11px] text-slate-500 mt-0.5">📍 {est.location}</div>}
+              </div>
+              <div className="shrink-0"><CategoryText category={est.category} detailed /></div>
+            </div>
+            <div className="grid grid-cols-3 gap-2 pt-1.5 border-t border-slate-100 text-center">
+              <div className="p-2 rounded-lg bg-slate-50">
+                <div className="text-[10px] text-slate-500">Cadre P</div>
+                <div className="font-bold text-sm text-slate-900">{est.cadreP}</div>
+              </div>
+              <div className="p-2 rounded-lg bg-slate-50">
+                <div className="text-[10px] text-slate-500">Cadre D</div>
+                <div className="font-bold text-sm text-slate-900">{est.cadreD}</div>
+              </div>
+              <div className="p-2 rounded-lg bg-emerald-50">
+                <div className="text-[10px] text-emerald-700">{bi('මුළු', 'Total')}</div>
+                <div className="font-bold text-sm text-emerald-900">{(Number(est.cadreP) || 0) + (Number(est.cadreD) || 0)}</div>
+              </div>
+            </div>
+            {est.remarks && <div className="text-slate-600">{est.remarks}</div>}
+            {!isGuest && (
+              <div className="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onClick={() => onOpenEditEst(est.id)} className="min-h-[44px] rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">✏️ {bi('සංස්කරණය', 'Edit')}</button>
+                <button type="button" onClick={() => onDeleteEst(est.id)} className="min-h-[44px] rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">{bi('ඉවත් කරන්න', 'Delete')}</button>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Desktop Establishments Table */}
+      <div className="hidden md:block bg-white rounded-xl border border-slate-200 p-5 overflow-x-auto">
         <table className="w-full text-xs border-collapse border border-slate-200">
           <thead>
             <tr className="bg-[#1b4332] text-white">
@@ -1477,20 +1815,20 @@ export const BackupTab: React.FC<BackupTabProps> = ({
           <div><label className="block text-xs font-semibold mb-1">{bi('නව මුරපදය', 'New Password')}</label><input type="password" value={next} onChange={(e) => setNext(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
           <div><label className="block text-xs font-semibold mb-1">{bi('තහවුරු කරන්න', 'Confirm Password')}</label><input type="password" value={conf} onChange={(e) => setConf(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
         </div>
-        <button type="button" onClick={handlePass} className="px-4 py-2 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">🔒 {bi('Admin මුරපදය යාවත්කාලීන කරන්න', 'Update Admin Password')}</button>
+        <button type="button" onClick={handlePass} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">🔒 {bi('Admin මුරපදය යාවත්කාලීන කරන්න', 'Update Admin Password')}</button>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
         <h4 className="font-bold text-slate-900">🌐 {bi('Google Firebase Cloud Database සැකසුම්', 'Google Firebase Cloud Database Settings')}</h4>
         <p className="text-xs text-slate-600">{bi('සියලුම සාමාජිකයින් අතර Real-time Cloud Sync සඳහා Firebase සම්බන්ධ කරන්න.', 'Connect Firebase for real-time cloud synchronization across all devices.')}</p>
-        <button type="button" onClick={onOpenFirebaseModal} className="px-4 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">⚙️ {bi('Firebase Cloud Database සකසන්න', 'Configure Firebase Cloud Database')}</button>
+        <button type="button" onClick={onOpenFirebaseModal} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">⚙️ {bi('Firebase Cloud Database සකසන්න', 'Configure Firebase Cloud Database')}</button>
       </div>
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
         <h4 className="font-bold text-slate-900">💾 {bi('දත්ත Backup කිරීම සහ තනි HTML ගොනුව (Export)', 'Data Backup, Restore & Standalone HTML Export')}</h4>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={downloadBackup} className="px-4 py-2 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">📥 {bi('Backup බාගන්න (Export JSON)', 'Download Backup (JSON)')}</button>
-          <label className="px-4 py-2 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+        <div className="flex flex-col sm:flex-row flex-wrap gap-2">
+          <button type="button" onClick={downloadBackup} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">📥 {bi('Backup බාගන්න (Export JSON)', 'Download Backup (JSON)')}</button>
+          <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
             📤 {bi('Backup Restore කරන්න', 'Restore Backup')}
             <input type="file" accept=".json" className="hidden" onChange={restoreBackup} />
           </label>
@@ -1498,7 +1836,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
             type="button"
             disabled={downloadingHtml}
             onClick={() => void downloadStandaloneHtml()}
-            className="px-4 py-2 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
           >
             🌐 {downloadingHtml ? bi('සකසමින් පවතී...', 'Preparing HTML...') : bi('තනි HTML ගොනුව Download කරන්න (index.html)', 'Download Standalone HTML (index.html)')}
           </button>
@@ -1512,7 +1850,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
         <hr className="border-slate-200" />
         <div>
           <h5 className="font-bold text-rose-700 text-sm mb-1">⚠️ {bi('පද්ධතිය මුල් තත්ත්වයට පත් කිරීම (Reset)', 'Reset System Data')}</h5>
-          <button type="button" onClick={() => void resetDemo()} className="px-4 py-2 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">🔄 {bi('මුල් දත්ත වලට යන්න (Reset Demo Data)', 'Reset to Demo Data')}</button>
+          <button type="button" onClick={() => void resetDemo()} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-rose-600 text-white text-xs font-semibold cursor-pointer">🔄 {bi('මුල් දත්ත වලට යන්න (Reset Demo Data)', 'Reset to Demo Data')}</button>
         </div>
       </div>
     </div>

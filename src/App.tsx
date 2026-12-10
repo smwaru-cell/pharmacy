@@ -10,10 +10,12 @@ import {
   Languages,
   LogIn,
   LogOut,
+  Menu,
   Pill,
   Stethoscope,
   UserPlus,
   Users,
+  X,
 } from 'lucide-react';
 import { AnalyticsDashboard } from './components/AnalyticsDashboard';
 import {
@@ -81,6 +83,7 @@ export default function App() {
   const [session, setSession] = useState<UserSession>({ type: 'guest', username: 'guest' });
   const [adminTab, setAdminTab] = useState<AdminTabKey>('analytics');
   const [refreshTick, setRefreshTick] = useState(0);
+  const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
   // Modal states
   const [firebaseModalOpen, setFirebaseModalOpen] = useState(false);
@@ -414,23 +417,24 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 bg-[#061423] text-white border-b border-white/10">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
             <button
               type="button"
               onClick={() => {
                 setAuthScreen('app');
+                setMobileMoreOpen(false);
                 if (isMember) return;
                 setAdminTab('analytics');
               }}
-              className="flex items-center gap-2.5 text-left cursor-pointer min-w-0"
+              className="flex items-center gap-2 sm:gap-2.5 text-left cursor-pointer min-w-0 min-h-[40px]"
             >
-              <div className="w-9 h-9 rounded-lg bg-emerald-700 flex items-center justify-center shrink-0 font-bold text-amber-300 text-sm border border-emerald-500/40">
+              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-emerald-700 flex items-center justify-center shrink-0 font-bold text-amber-300 text-xs sm:text-sm border border-emerald-500/40">
                 P&amp;D
               </div>
               <div className="min-w-0">
-                <div className="text-sm sm:text-base font-bold tracking-tight text-white truncate">
-                  PHARMA AND DISPEN <span className="text-amber-300 font-semibold">· Management System</span>
+                <div className="text-xs sm:text-base font-bold tracking-tight text-white truncate">
+                  PHARMA AND DISPEN <span className="hidden sm:inline text-amber-300 font-semibold">· Management System</span>
                 </div>
                 <div className="text-[11px] text-slate-300 truncate hidden sm:block">
                   {bi(
@@ -442,7 +446,7 @@ export default function App() {
             </button>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {cloudIndicator}
 
             {/* Sinhala / English Language Switcher */}
@@ -455,7 +459,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLang('si')}
-                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[34px] px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lang === 'si' ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:text-white'
                 }`}
               >
@@ -464,7 +468,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => setLang('en')}
-                className={`px-2 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                className={`min-h-[34px] px-2 sm:px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   lang === 'en' ? 'bg-amber-400 text-slate-950' : 'text-slate-200 hover:text-white'
                 }`}
               >
@@ -477,7 +481,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setAuthScreen('login')}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogIn className="w-3.5 h-3.5" />
                   {bi('පිවිසෙන්න', 'Login')}
@@ -501,29 +505,30 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => setFirebaseModalOpen(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <Cloud className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Cloud</span>
+                  <span>Cloud</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setAdminPassModalOpen(true)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <KeyRound className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">{bi('මුරපදය', 'Password')}</span>
+                  <span>{bi('මුරපදය', 'Password')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => {
+                    setMobileMoreOpen(false);
                     setSession({ type: 'guest', username: 'guest' });
                     setAdminTab('analytics');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  {bi('ඉවත් වන්න', 'Logout')}
+                  <span className="hidden xs:inline sm:inline">{bi('ඉවත් වන්න', 'Logout')}</span>
                 </button>
               </>
             )}
@@ -539,7 +544,7 @@ export default function App() {
                     setSession({ type: 'guest', username: 'guest' });
                     setAdminTab('analytics');
                   }}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   {bi('ඉවත් වන්න', 'Logout')}
@@ -555,10 +560,10 @@ export default function App() {
                   setSession({ type: 'guest', username: 'guest' });
                   setAdminTab('analytics');
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
+                className="min-h-[36px] inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BarChart3 className="w-3.5 h-3.5" />
-                {bi('ප්‍රස්ථාර පුවරුවට', 'Back to Charts')}
+                <span>{bi('ප්‍රස්ථාර', 'Charts')}</span>
               </button>
             )}
           </div>
@@ -566,7 +571,7 @@ export default function App() {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-6 py-5">
+      <main className={`flex-1 w-full max-w-[1440px] mx-auto px-3 sm:px-6 py-4 sm:py-5 ${authScreen === 'app' ? 'pb-24 md:pb-6' : 'pb-8'}`}>
         {authScreen === 'login' && (
           <LoginView
             db={db}
@@ -643,8 +648,8 @@ export default function App() {
               </div>
             )}
 
-            {/* Navigation Tabs */}
-            <nav className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
+            {/* Desktop Navigation Tabs */}
+            <nav className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-slate-200">
               {navTabs
                 .filter((t) => t.show)
                 .map((t) => {
@@ -666,6 +671,21 @@ export default function App() {
                   );
                 })}
             </nav>
+
+            {/* Mobile Active Section Title Strip */}
+            <div className="md:hidden flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-[#1b4332] text-white text-xs font-bold">
+              <span className="inline-flex items-center gap-2 truncate">
+                {navTabs.find((t) => t.key === adminTab)?.icon}
+                <span className="truncate">{navTabs.find((t) => t.key === adminTab)?.label}</span>
+              </span>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(true)}
+                className="px-2.5 py-1 rounded-md bg-white/15 text-[11px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                {bi('අංශ මාරු කරන්න', 'Switch Tab')}
+              </button>
+            </div>
 
             {adminTab === 'analytics' && (
               <AnalyticsDashboard
@@ -756,6 +776,155 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white py-4 px-4 text-center text-xs text-slate-500">
         PHARMA AND DISPEN · Management System &copy; 2026 WA SHASHIKA MADUSANKA WARUSAPPERUMA
       </footer>
+
+      {/* Mobile Fixed Bottom Navigation Bar (Admin / Guest) */}
+      {authScreen === 'app' && !isMember && (
+        <nav
+          aria-label={bi('ජංගම ප්‍රධාන මෙනුව', 'Mobile Navigation')}
+          className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 pb-safe"
+        >
+          <div className="grid grid-cols-4 h-15">
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTab('analytics');
+                setMobileMoreOpen(false);
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+                adminTab === 'analytics' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+              }`}
+            >
+              <BarChart3 className="w-5 h-5" />
+              <span className="truncate max-w-full px-1">{bi('ප්‍රස්ථාර', 'Charts')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTab('members');
+                setMobileMoreOpen(false);
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+                adminTab === 'members' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+              }`}
+            >
+              <Users className="w-5 h-5" />
+              <span className="truncate max-w-full px-1">{bi('සාමාජික', 'Members')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setAdminTab('board');
+                setMobileMoreOpen(false);
+              }}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+                adminTab === 'board' && !mobileMoreOpen ? 'text-[#1b4332]' : 'text-slate-500'
+              }`}
+            >
+              <ClipboardList className="w-5 h-5" />
+              <span className="truncate max-w-full px-1">{bi('මාරු මණ්ඩල', 'Board')}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMoreOpen((o) => !o)}
+              className={`flex flex-col items-center justify-center gap-0.5 text-[10px] font-bold cursor-pointer ${
+                mobileMoreOpen || !['analytics', 'members', 'board'].includes(adminTab)
+                  ? 'text-[#1b4332]'
+                  : 'text-slate-500'
+              }`}
+            >
+              <Menu className="w-5 h-5" />
+              <span className="truncate max-w-full px-1">{bi('වෙනත්', 'More')}</span>
+            </button>
+          </div>
+        </nav>
+      )}
+
+      {/* Mobile More Bottom Sheet */}
+      {authScreen === 'app' && !isMember && mobileMoreOpen && (
+        <div
+          className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end"
+          onClick={() => setMobileMoreOpen(false)}
+        >
+          <div
+            className="w-full bg-white rounded-t-3xl p-4 pb-safe shadow-2xl max-h-[85vh] overflow-y-auto space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1.5 bg-slate-300 rounded-full mx-auto mb-2" />
+            <div className="flex items-center justify-between px-1 pb-2 border-b border-slate-200">
+              <div>
+                <div className="text-sm font-bold text-slate-900">{bi('පද්ධති අංශ (Menu)', 'System Sections')}</div>
+                <div className="text-[11px] text-slate-500">
+                  {cloudStatus === 'connected'
+                    ? bi('Cloud Database සමඟ සම්බන්ධයි', 'Connected to Cloud Database')
+                    : cloudStatus === 'checking'
+                      ? bi('Cloud සමඟ සම්බන්ධ වෙමින්...', 'Syncing with Cloud...')
+                      : bi('Local Storage මාදිලිය', 'Local Storage Mode')}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMoreOpen(false)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-slate-100 text-slate-600 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="space-y-1.5">
+              {navTabs
+                .filter((t) => t.show)
+                .map((t) => {
+                  const active = adminTab === t.key;
+                  return (
+                    <button
+                      key={t.key}
+                      type="button"
+                      onClick={() => {
+                        setAdminTab(t.key);
+                        setMobileMoreOpen(false);
+                      }}
+                      className={`w-full min-h-[46px] flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold text-left cursor-pointer ${
+                        active
+                          ? 'bg-[#1b4332] text-white'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border border-slate-200'
+                      }`}
+                    >
+                      {t.icon}
+                      <span>{t.label}</span>
+                    </button>
+                  );
+                })}
+            </div>
+
+            {isAdmin && (
+              <div className="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setFirebaseModalOpen(true);
+                  }}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold cursor-pointer"
+                >
+                  <Cloud className="w-4 h-4" />
+                  <span>{bi('Cloud සැකසුම්', 'Cloud Setup')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMoreOpen(false);
+                    setAdminPassModalOpen(true);
+                  }}
+                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold cursor-pointer"
+                >
+                  <KeyRound className="w-4 h-4" />
+                  <span>{bi('Admin මුරපදය', 'Admin Password')}</span>
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Modals */}
       <FirebaseModal open={firebaseModalOpen} onClose={() => setFirebaseModalOpen(false)} />
