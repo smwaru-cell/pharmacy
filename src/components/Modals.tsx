@@ -31,6 +31,7 @@ import {
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
 import { useFeedback } from '../utils/uiFeedback';
+import { SmartServiceHistoryImporter } from './SmartServiceHistoryImporter';
 
 // --- 1. Firebase Setup Modal ---
 interface FirebaseModalProps {
@@ -155,6 +156,7 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [remarks, setRemarks] = useState('');
+  const [smartPasteOpen, setSmartPasteOpen] = useState(false);
 
   if (!m) return null;
 
@@ -309,69 +311,96 @@ export const HistoryModal: React.FC<HistoryModalProps> = ({
         </div>
 
         {!isGuest && (
-          <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3 mb-4">
-            <div className="text-xs font-bold text-slate-800">➕ {bi('පෙර සේවය කළ ස්ථානයක් ඇතුළත් කරන්න', 'Add Previous Duty Station')}</div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('රාජකාරි ස්ථානය *', 'Duty Station *')}</label>
-                <input
-                  type="text"
-                  list="dlEstModalNames"
-                  value={stationName}
-                  onChange={(e) => {
-                    const val = e.target.value;
-                    setStationName(val);
-                    const matchedEst = db.establishments.find(
-                      (est) =>
-                        est.name.toLowerCase() === val.trim().toLowerCase() ||
-                        formatEstablishmentName(est.name, lang).toLowerCase() === val.trim().toLowerCase()
-                    );
-                    const inferred = inferEstablishmentCategory(val);
-                    if (inferred) {
-                      setCategory(inferred);
-                    } else if (matchedEst) {
-                      setCategory(matchedEst.category);
-                    }
-                  }}
-                  placeholder={bi('උදා: මූලික රෝහල - පලාලි', 'e.g., Base Hospital - Palaly')}
-                  className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white"
+          <div className="space-y-3 mb-4">
+            <div className="p-4 rounded-lg bg-emerald-50/70 border border-emerald-200 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-xs font-bold text-emerald-950">
+                  📋 {bi('සේවා ඉතිහාස පෙළ Paste කර එකවර ඇතුළත් කරන්න (Smart Paste)', 'Paste Full Service History Text (Auto-Parse)')}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSmartPasteOpen((prev) => !prev)}
+                  className="min-h-[40px] px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {smartPasteOpen
+                    ? bi('▲ හකුළන්න', '▲ Hide')
+                    : bi('📋 Text Paste කර ඇතුළත් කරන්න', '📋 Open Smart Paste')}
+                </button>
+              </div>
+              {smartPasteOpen && (
+                <SmartServiceHistoryImporter
+                  db={db}
+                  targetMember={m}
+                  onUpdateMember={onUpdateMember}
+                  onDone={() => setSmartPasteOpen(false)}
                 />
-                <datalist id="dlEstModalNames">
-                  {db.establishments.map((est) => <option key={est.id} value={formatEstablishmentName(est.name, lang)} />)}
-                </datalist>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('කාණ්ඩය *', 'Category *')}</label>
-                <select value={category} onChange={(e) => setCategory(e.target.value as StationCategory)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
-                  <option value="Difficult">{bi('දුෂ්කර (Difficult)', 'Difficult')}</option>
-                  <option value="Normal">{bi('සාමාන්‍ය (Normal)', 'Normal')}</option>
-                  <option value="Course">{bi('පාඨමාලා (Course)', 'Course')}</option>
-                  <option value="Overseas">{bi('විදේශ සේවා (Overseas)', 'Overseas')}</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('ධුරය *', 'Capacity *')}</label>
-                <select value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityType)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white">
-                  <option value="Staff">{bi('කාර්ය මණ්ඩල සාමාජික (Staff)', 'Staff Member')}</option>
-                  <option value="In-Charge">{bi('අංශ ප්‍රධානී / In-Charge', 'In-Charge')}</option>
-                </select>
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('සේවයට ගිය දිනය *', 'Start Date *')}</label>
-                <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white" />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('අවසන් වූ දිනය *', 'End Date *')}</label>
-                <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white" />
-              </div>
-              <div>
-                <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('විශේෂ සටහන්', 'Remarks')}</label>
-                <input type="text" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={bi('විස්තර...', 'Details...')} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white" />
-              </div>
+              )}
             </div>
-            <button type="button" onClick={handleAdd} className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
-              + {bi('ස්ථානය ඉතිහාසයට එක් කරන්න', 'Add Station to History')}
-            </button>
+
+            <div className="p-4 rounded-lg bg-slate-50 border border-slate-200 space-y-3">
+              <div className="text-xs font-bold text-slate-800">➕ {bi('පෙර සේවය කළ ස්ථානයක් තනිව ඇතුළත් කරන්න', 'Add Single Previous Duty Station')}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('රාජකාරි ස්ථානය *', 'Duty Station *')}</label>
+                  <input
+                    type="text"
+                    list="dlEstModalNames"
+                    value={stationName}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setStationName(val);
+                      const matchedEst = db.establishments.find(
+                        (est) =>
+                          est.name.toLowerCase() === val.trim().toLowerCase() ||
+                          formatEstablishmentName(est.name, lang).toLowerCase() === val.trim().toLowerCase()
+                      );
+                      const inferred = inferEstablishmentCategory(val);
+                      if (inferred) {
+                        setCategory(inferred);
+                      } else if (matchedEst) {
+                        setCategory(matchedEst.category);
+                      }
+                    }}
+                    placeholder={bi('උදා: මූලික රෝහල - පලාලි', 'e.g., Base Hospital - Palaly')}
+                    className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900"
+                  />
+                  <datalist id="dlEstModalNames">
+                    {db.establishments.map((est) => <option key={est.id} value={formatEstablishmentName(est.name, lang)} />)}
+                  </datalist>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('කාණ්ඩය *', 'Category *')}</label>
+                  <select value={category} onChange={(e) => setCategory(e.target.value as StationCategory)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900">
+                    <option value="Difficult">{bi('දුෂ්කර (Difficult)', 'Difficult')}</option>
+                    <option value="Normal">{bi('සාමාන්‍ය (Normal)', 'Normal')}</option>
+                    <option value="Course">{bi('පාඨමාලා (Course)', 'Course')}</option>
+                    <option value="Overseas">{bi('විදේශ සේවා (Overseas)', 'Overseas')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('ධුරය *', 'Capacity *')}</label>
+                  <select value={capacity} onChange={(e) => setCapacity(e.target.value as CapacityType)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900">
+                    <option value="Staff">{bi('කාර්ය මණ්ඩල සාමාජික (Staff)', 'Staff Member')}</option>
+                    <option value="In-Charge">{bi('අංශ ප්‍රධානී / In-Charge', 'In-Charge')}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('සේවයට ගිය දිනය *', 'Start Date *')}</label>
+                  <input type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('අවසන් වූ දිනය *', 'End Date *')}</label>
+                  <input type="date" value={toDate} onChange={(e) => setToDate(e.target.value)} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900" />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-semibold text-slate-700 mb-1">{bi('විශේෂ සටහන්', 'Remarks')}</label>
+                  <input type="text" value={remarks} onChange={(e) => setRemarks(e.target.value)} placeholder={bi('විස්තර...', 'Details...')} className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded bg-white text-slate-900" />
+                </div>
+              </div>
+              <button type="button" onClick={handleAdd} className="w-full sm:w-auto min-h-[44px] px-3.5 py-2 rounded-lg bg-emerald-700 text-white text-xs font-semibold cursor-pointer">
+                + {bi('ස්ථානය ඉතිහාසයට එක් කරන්න', 'Add Station to History')}
+              </button>
+            </div>
           </div>
         )}
 

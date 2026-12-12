@@ -26,6 +26,7 @@ import {
   sortMembersByRank,
 } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
+import { exportPortableHtmlFile, isPortableMode } from '../utils/portableHtml';
 import { useFeedback } from '../utils/uiFeedback';
 import { MemberServiceChart } from './MemberServiceChart';
 
@@ -395,6 +396,37 @@ export const MemberPortal: React.FC<MemberPortalProps> = ({
               <div>{bi('තත්ත්වය', 'Status')}: <b>{myReq.boardStatus}</b></div>
               {myReq.boardStatus === 'Approved' && <div>{bi('නව ආයතනය', 'Allocated Station')}: <b>{getEstablishment(db, myReq.allocatedUnitId, lang).name}</b></div>}
               <div>{bi('සටහන', 'Remarks')}: <i>{myReq.boardRemarks || '-'}</i></div>
+            </div>
+          )}
+
+          {isPortableMode() && (
+            <div className="bg-indigo-50 rounded-xl border border-indigo-200 p-4 sm:p-5 space-y-2.5 text-xs">
+              <h4 className="font-bold text-indigo-950 text-sm">📦 {bi('යාවත්කාලීන කළ Portable HTML ගොනුවක් සුරැකීම', 'Save Updated Portable HTML File')}</h4>
+              <p className="text-indigo-900 leading-relaxed">
+                {bi(
+                  'ඔබගේ තොරතුරු හෝ සේවා ඉතිහාසය යාවත්කාලීන කිරීමෙන් පසු, නවතම දත්ත සහිත අලුත් Portable HTML ගොනුවක් ලෙස බාගත කර ගත හැක.',
+                  'After updating your profile or service history, save a fresh Portable HTML copy containing all updated data and passwords.'
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const res = await exportPortableHtmlFile(db);
+                    notify(
+                      lang === 'si'
+                        ? `නව Portable HTML ගොනුව (${res.filename}) සුරකින ලදී!`
+                        : `Saved fresh Portable HTML file (${res.filename})!`,
+                      'success'
+                    );
+                  } catch {
+                    notify(bi('HTML ගොනුව සුරැකීමේ දෝෂයකි.', 'Failed to save Portable HTML file.'), 'error');
+                  }
+                }}
+                className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-xs font-semibold cursor-pointer"
+              >
+                💾 {bi('නව Portable HTML ගොනුවක් ලෙස සුරකින්න', 'Save New Portable HTML Copy')}
+              </button>
             </div>
           )}
         </div>

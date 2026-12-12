@@ -9,13 +9,23 @@ import {
   setDoc,
 } from 'firebase/firestore';
 import {
+  ADMIN_PASS_KEY,
+  ADMIN_PASS_TS_KEY,
   DEFAULT_FIREBASE_CONFIG,
   FIREBASE_CONFIG_KEY,
   INITIAL_DATA,
+  PORTABLE_SAVED_AT_KEY,
+  PORTABLE_SOURCE_TS_KEY,
   STORAGE_KEY,
 } from '../data/initialData';
 import { SystemDatabase } from '../types';
 import { normalizeDbData } from './calculations';
+import {
+  isPortableMode,
+  readEmbeddedPortableDb,
+  safeStorageGet,
+  safeStorageSet,
+} from './portableHtml';
 
 export type CloudStatus = 'checking' | 'connected' | 'offline' | 'local';
 
@@ -32,8 +42,39 @@ interface FirebaseClientConfig {
   firestoreDatabaseId?: string;
 }
 
+function hydrateFromEmbeddedPortable(embedded: NonNullable<ReturnType<typeof readEmbeddedPortableDb>>): SystemDatabase {
+  const rawDb = JSON.parse(JSON.stringify(embedded.db)) as SystemDatabase;
+  const pass = rawDb.adminPassword ? String(rawDb.adminPassword) : '123';
+  const passTs = Number(rawDb.adminPassUpdatedAt || embedded.exportedAt || Date.now());
+  rawDb.adminPassword = pass;
+  rawDb.adminPassUpdatedAt = passTs;
+  safeStorageSet(ADMIN_PASS_KEY, pass);
+  safeStorageSet(ADMIN_PASS_TS_KEY, String(passTs));
+
+  const normalized = normalizeDbData(rawDb);
+  safeStorageSet(STORAGE_KEY, JSON.stringify(normalized));
+  safeStorageSet(PORTABLE_SOURCE_TS_KEY, String(embedded.exportedAt));
+  safeStorageSet(PORTABLE_SAVED_AT_KEY, String(embedded.exportedAt));
+  return normalized;
+}
+
+export function reloadEmbeddedPortableSnapshot(): SystemDatabase | null {
+  const embedded = readEmbeddedPortableDb();
+  if (!embedded) return null;
+  return hydrateFromEmbeddedPortable(embedded);
+}
+
 export function loadInitialLocalDb(): SystemDatabase {
-  const s = localStorage.getItem(STORAGE_KEY);
+  const embedded = readEmbeddedPortableDb();
+  const s = safeStorageGet(STORAGE_KEY);
+  const localSavedAt = Number(safeStorageGet(PORTABLE_SAVED_AT_KEY) || 0);
+
+  if (embedded) {
+    if (!s || embedded.exportedAt > localSavedAt) {
+      return hydrateFromEmbeddedPortable(embedded);
+    }
+  }
+
   if (s) {
     try {
       const parsed = JSON.parse(s);
@@ -41,11 +82,16 @@ export function loadInitialLocalDb(): SystemDatabase {
         return normalizeDbData(parsed);
       }
     } catch {
-      // Fallback to initial data
+      // Fallback to embedded or initial data
     }
   }
+
+  if (embedded) {
+    return hydrateFromEmbeddedPortable(embedded);
+  }
+
   const initCopy = normalizeDbData(JSON.parse(JSON.stringify(INITIAL_DATA)));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(initCopy));
+  safeStorageSet(STORAGE_KEY, JSON.stringify(initCopy));
   return initCopy;
 }
 
@@ -85,7 +131,13 @@ export function subscribeFirebaseSync(
   onStatus: (status: CloudStatus) => void,
   initialDb: SystemDatabase
 ): () => void {
-  const storedConfig = localStorage.getItem(FIREBASE_CONFIG_KEY);
+  // Self-contained Portable HTML files operate offline-first with their embedded snapshot
+  if (isPortableMode()) {
+    onStatus('local');
+    return () => {};
+  }
+
+  const storedConfig = safeStorageGet(FIREBASE_CONFIG_KEY);
   let config: FirebaseClientConfig;
   try {
     config = storedConfig ? JSON.parse(storedConfig) : DEFAULT_FIREBASE_CONFIG;
@@ -261,7 +313,8 @@ export async function persistDatabase(
   isCloudActive: boolean
 ): Promise<{ cloudError?: unknown }> {
   const cleanData = JSON.parse(JSON.stringify(db));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(cleanData));
+  safeStorageSet(STORAGE_KEY, JSON.stringify(cleanData));
+  safeStorageSet(PORTABLE_SAVED_AT_KEY, String(Date.now()));
   if (isCloudActive && cachedFirestore) {
     try {
       const docRef = doc(cachedFirestore, 'pharma_disp_system', 'main_data');

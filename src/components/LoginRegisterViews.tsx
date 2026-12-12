@@ -4,6 +4,7 @@ import { RANK_LIST } from '../data/initialData';
 import { ChildEntry, GenderType, MaritalStatusType, Member, SystemDatabase, TradeType } from '../types';
 import { formatEstablishmentName, getCategoryLabel, getMember, getRankName, isCourseEstablishment } from '../utils/calculations';
 import { useLanguage } from '../utils/i18n';
+import { getPortableExportTimestamp, isPortableMode, safeStorageGet } from '../utils/portableHtml';
 import { useFeedback } from '../utils/uiFeedback';
 
 interface LoginViewProps {
@@ -38,7 +39,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       return;
     }
 
-    const expectedAdminPass = db.adminPassword || localStorage.getItem('PHARMA_DISP_ADMIN_PASS') || '123';
+    const expectedAdminPass = db.adminPassword || safeStorageGet('PHARMA_DISP_ADMIN_PASS') || '123';
     if (u.toLowerCase() === 'admin' && p === expectedAdminPass) {
       setUPass('');
       onLoginAdmin();
@@ -113,6 +114,20 @@ export const LoginView: React.FC<LoginViewProps> = ({
               {bi('ඔබගේ Service No හෝ Admin Username භාවිතා කරන්න', 'Use your Service No or Admin username')}
             </p>
           </div>
+
+          {isPortableMode() && (
+            <div className="mb-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs space-y-0.5">
+              <div className="font-bold">
+                📦 {bi('ස්වාධීන Portable HTML ගොනුව සූදානම්!', 'Portable HTML File Ready!')}
+              </div>
+              <div className="text-[11px] text-emerald-900">
+                {bi(
+                  `සාමාජිකයින් ${db.members.length} දෙනෙකුගේ දත්ත හා මුරපද ඇතුළත්ව ඇත${getPortableExportTimestamp() ? ` (${new Date(getPortableExportTimestamp()).toLocaleDateString()})` : ''}. ඔබගේ සුපුරුදු මුරපදයෙන් පිවිස ඉදිරියට වැඩ කරගෙන යන්න.`,
+                  `Loaded ${db.members.length} members and saved passwords${getPortableExportTimestamp() ? ` (${new Date(getPortableExportTimestamp()).toLocaleDateString()})` : ''}. Sign in with your usual password to continue.`
+                )}
+              </div>
+            </div>
+          )}
 
           {errorMsg && (
             <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium">

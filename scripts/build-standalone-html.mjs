@@ -44,11 +44,18 @@ const baseHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf8');
 
 const standaloneHtml = baseHtml
   .replace(/<script\s+type="module"\s+src="\/src\/main\.tsx"><\/script>\s*/i, () => '')
-  .replace('</head>', () => `  <style>\n${cssContent}\n  </style>\n  </head>`)
-  .replace('</body>', () => `  <script>\n${jsContent}\n  </script>\n  </body>`);
+  .replace('</head>', () => `  <style id="portable-app-css">\n${cssContent}\n  </style>\n  </head>`)
+  .replace(
+    '</body>',
+    () =>
+      `  <script id="portable-embedded-db" type="application/json"></script>\n  <script id="portable-app-js">\n${jsContent}\n  </script>\n  </body>`
+  );
 
-const doctypeCount = (standaloneHtml.match(/<!doctype html>/gi) || []).length;
-const bodyCloseCount = (standaloneHtml.match(/<\/body>/gi) || []).length;
+const htmlShellOnly = standaloneHtml
+  .replace(/<style id="portable-app-css">[\s\S]*?<\/style>/i, '')
+  .replace(/<script id="portable-app-js">[\s\S]*?<\/script>/i, '');
+const doctypeCount = (htmlShellOnly.match(/<!doctype html>/gi) || []).length;
+const bodyCloseCount = (htmlShellOnly.match(/<\/body>/gi) || []).length;
 if (doctypeCount !== 1 || bodyCloseCount !== 1) {
   throw new Error(`Invalid standalone HTML structure (doctype=${doctypeCount}, bodyClose=${bodyCloseCount})`);
 }

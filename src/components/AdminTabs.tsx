@@ -43,6 +43,13 @@ import {
   parseBulkMembersInput,
 } from '../utils/memberBulkImport';
 import { useFeedback } from '../utils/uiFeedback';
+import { reloadEmbeddedPortableSnapshot } from '../utils/firebaseSync';
+import {
+  exportPortableHtmlFile,
+  getPortableExportTimestamp,
+  isPortableMode,
+} from '../utils/portableHtml';
+import { SmartServiceHistoryImporter } from './SmartServiceHistoryImporter';
 
 // --- Shared Badges ---
 function StageStatusText({ srv }: { srv: FullServiceRecord }) {
@@ -947,6 +954,7 @@ export const MembersTab: React.FC<MembersTabProps> = ({
   const [bulkPassword, setBulkPassword] = useState('123');
   const [mergeMode, setMergeMode] = useState<'fill_missing' | 'skip_existing' | 'overwrite_station'>('fill_missing');
   const [parsedResult, setParsedResult] = useState<BulkImportParseResult | null>(null);
+  const [historyPasteOpen, setHistoryPasteOpen] = useState(false);
 
   const handlePreviewBulk = (textOverride?: string) => {
     const src = typeof textOverride === 'string' ? textOverride : bulkText;
@@ -1153,16 +1161,56 @@ export const MembersTab: React.FC<MembersTabProps> = ({
               📥 {bi('සාමාජික CSV බාගන්න', 'Export Members CSV')}
             </button>
             {!isGuest && (
-              <button
-                type="button"
-                onClick={() => setBulkOpen((p) => !p)}
-                className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
-              >
-                {bulkOpen ? bi('▲ Bulk Import වසන්න', '▲ Close Bulk Import') : bi('📤 Excel / CSV Bulk Import විවෘත කරන්න', '📤 Open Excel / CSV Bulk Import')}
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setHistoryPasteOpen((p) => !p);
+                    if (!historyPasteOpen) setBulkOpen(false);
+                  }}
+                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {historyPasteOpen
+                    ? bi('▲ සේවා ඉතිහාස Paste වසන්න', '▲ Close History Paste')
+                    : bi('📋 සේවා ඉතිහාස පෙළ (Paste History)', '📋 Paste Member Service History')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBulkOpen((p) => !p);
+                    if (!bulkOpen) setHistoryPasteOpen(false);
+                  }}
+                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-3.5 py-2 rounded-lg bg-[#1b4332] hover:bg-[#133224] text-white text-xs font-semibold cursor-pointer"
+                >
+                  {bulkOpen ? bi('▲ Bulk Import වසන්න', '▲ Close Bulk Import') : bi('📤 Excel / CSV Bulk Import විවෘත කරන්න', '📤 Open Excel / CSV Bulk Import')}
+                </button>
+              </>
             )}
           </div>
         </div>
+
+        {!isGuest && historyPasteOpen && (
+          <div className="pt-3 border-t border-slate-200 space-y-2">
+            <div className="font-bold text-xs text-emerald-950">
+              📋 {bi('සාමාජික සේවා ඉතිහාස පෙළ කෙලින්ම ඇතුළත් කිරීම (Service History Text Import)', 'Quick Paste Member Service History Text')}
+            </div>
+            <SmartServiceHistoryImporter
+              db={db}
+              onUpdateMember={(updated) => {
+                onUpdateDb({
+                  ...db,
+                  members: sortMembersByRank(
+                    db.members.map((mem) => (mem.armyNo === updated.armyNo ? updated : mem))
+                  ),
+                });
+              }}
+              onAddMemberWithHistory={(newMember) => {
+                onAddMember(newMember);
+              }}
+              onDone={() => setHistoryPasteOpen(false)}
+            />
+          </div>
+        )}
 
         {!isGuest && bulkOpen && (
           <div className="pt-3 border-t border-slate-200 space-y-3">
@@ -1720,7 +1768,7 @@ export const BackupTab: React.FC<BackupTabProps> = ({
   onOpenFirebaseModal,
   onUpdateDb,
 }) => {
-  const { bi } = useLanguage();
+  const { lang, bi } = useLanguage();
   const { notify, confirmAction } = useFeedback();
   const [cur, setCur] = useState('');
   const [next, setNext] = useState('');
@@ -1743,36 +1791,47 @@ export const BackupTab: React.FC<BackupTabProps> = ({
     a.click();
   };
 
-  const downloadStandaloneHtml = async () => {
+  const portableActive = isPortableMode();
+  const portableTs = getPortableExportTimestamp();
+
+  const handleDownloadPortableHtml = async (asIndexHtml = false) => {
     setDownloadingHtml(true);
     try {
-      const res = await fetch('/pharma-dispen-system.txt', { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTML bundle not found');
-      const rawText = await res.text();
-      const htmlText = rawText.replace(/<script[^>]*_aistudio-iframe\.js[^>]*><\/script>\s*/gi, '');
-      const blob = new Blob([htmlText], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'index.html';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const res = await exportPortableHtmlFile(db, asIndexHtml ? 'index.html' : undefined);
       notify(
-        bi(
-          'තනි HTML ගොනුව (index.html) Download විය! මෙය Browser එකෙන් කෙලින්ම විවෘත කිරීමට හෝ ෆෝල්ඩරයකට දමා Netlify Drop වෙත යැවීමට හැකිය.',
-          'Standalone HTML file (index.html) downloaded! Open it directly or place it in a folder to upload to Netlify Drop.'
-        ),
+        lang === 'si'
+          ? `සියලු දත්ත සහ මුරපද ඇතුළත් Portable HTML ගොනුව (${res.filename}) බාගත විය! මෙය වෙනත් පරිගණකයකින් හෝ ජංගම දුරකථනයකින් විවෘත කර එම මුරපදයෙන්ම පිවිස ඉදිරියට වැඩ කරගෙන යා හැක.`
+          : `Portable HTML file (${res.filename}) with all data & passwords downloaded! Open it on any computer or phone, log in with your password, and continue working.`,
         'success'
       );
     } catch {
       notify(
-        bi('HTML ගොනුව Download කිරීමේ දෝෂයක් සිදුවිය. කරුණාකර නැවත උත්සාහ කරන්න.', 'Failed to download standalone HTML file. Please try again.'),
+        bi('Portable HTML ගොනුව සැකසීමේ දෝෂයක් සිදුවිය. කරුණාකර නැවත උත්සාහ කරන්න.', 'Failed to create Portable HTML file. Please try again.'),
         'error'
       );
     } finally {
       setDownloadingHtml(false);
+    }
+  };
+
+  const handleReloadPortableSnapshot = async () => {
+    if (
+      !(await confirmAction(
+        bi(
+          'මෙම බ්‍රවුසරයේ දැනට ඇති තාවකාලික වෙනස්කම් ඉවත් කර HTML ගොනුවේ මුල් Portable දත්ත නැවත පූරණය කරන්නද?',
+          'Discard local browser edits and reload the embedded snapshot from this Portable HTML file?'
+        )
+      ))
+    ) {
+      return;
+    }
+    const reloaded = reloadEmbeddedPortableSnapshot();
+    if (reloaded) {
+      onUpdateDb(reloaded);
+      notify(
+        bi('HTML ගොනුවේ මුල් දත්ත සාර්ථකව නැවත පූරණය කරන ලදී!', 'Reloaded embedded snapshot from Portable HTML file!'),
+        'success'
+      );
     }
   };
 
@@ -1811,40 +1870,78 @@ export const BackupTab: React.FC<BackupTabProps> = ({
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
         <h4 className="font-bold text-slate-900">🔐 {bi('Admin ගිණුමේ මුරපදය වෙනස් කිරීම', 'Change Admin Account Password')}</h4>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div><label className="block text-xs font-semibold mb-1">{bi('වත්මන් මුරපදය', 'Current Password')}</label><input type="password" value={cur} onChange={(e) => setCur(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
-          <div><label className="block text-xs font-semibold mb-1">{bi('නව මුරපදය', 'New Password')}</label><input type="password" value={next} onChange={(e) => setNext(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
-          <div><label className="block text-xs font-semibold mb-1">{bi('තහවුරු කරන්න', 'Confirm Password')}</label><input type="password" value={conf} onChange={(e) => setConf(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg" /></div>
+          <div><label className="block text-xs font-semibold mb-1">{bi('වත්මන් මුරපදය', 'Current Password')}</label><input type="password" value={cur} onChange={(e) => setCur(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900" /></div>
+          <div><label className="block text-xs font-semibold mb-1">{bi('නව මුරපදය', 'New Password')}</label><input type="password" value={next} onChange={(e) => setNext(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900" /></div>
+          <div><label className="block text-xs font-semibold mb-1">{bi('තහවුරු කරන්න', 'Confirm Password')}</label><input type="password" value={conf} onChange={(e) => setConf(e.target.value)} className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg bg-white text-slate-900" /></div>
         </div>
         <button type="button" onClick={handlePass} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-amber-600 text-white text-xs font-semibold cursor-pointer">🔒 {bi('Admin මුරපදය යාවත්කාලීන කරන්න', 'Update Admin Password')}</button>
       </div>
 
-      <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
-        <h4 className="font-bold text-slate-900">🌐 {bi('Google Firebase Cloud Database සැකසුම්', 'Google Firebase Cloud Database Settings')}</h4>
-        <p className="text-xs text-slate-600">{bi('සියලුම සාමාජිකයින් අතර Real-time Cloud Sync සඳහා Firebase සම්බන්ධ කරන්න.', 'Connect Firebase for real-time cloud synchronization across all devices.')}</p>
-        <button type="button" onClick={onOpenFirebaseModal} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">⚙️ {bi('Firebase Cloud Database සකසන්න', 'Configure Firebase Cloud Database')}</button>
-      </div>
+      {!portableActive && (
+        <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-3">
+          <h4 className="font-bold text-slate-900">🌐 {bi('Google Firebase Cloud Database සැකසුම්', 'Google Firebase Cloud Database Settings')}</h4>
+          <p className="text-xs text-slate-600">{bi('සියලුම සාමාජිකයින් අතර Real-time Cloud Sync සඳහා Firebase සම්බන්ධ කරන්න.', 'Connect Firebase for real-time cloud synchronization across all devices.')}</p>
+          <button type="button" onClick={onOpenFirebaseModal} className="min-h-[44px] w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">⚙️ {bi('Firebase Cloud Database සකසන්න', 'Configure Firebase Cloud Database')}</button>
+        </div>
+      )}
 
       <div className="bg-white rounded-xl border border-slate-200 p-5 space-y-4">
-        <h4 className="font-bold text-slate-900">💾 {bi('දත්ත Backup කිරීම සහ තනි HTML ගොනුව (Export)', 'Data Backup, Restore & Standalone HTML Export')}</h4>
+        <h4 className="font-bold text-slate-900">📦 {bi('ස්වාධීන Portable HTML ගොනුව සහ දත්ත Backup (Export)', 'Portable HTML Export & Data Backup')}</h4>
+
+        {portableActive && (
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-2">
+            <div className="font-bold">
+              📦 {bi('ඔබ දැනට ස්වාධීන Portable HTML මාදිලියෙන් වැඩ කරමින් සිටී', 'Running inside Self-Contained Portable HTML Mode')}
+            </div>
+            <div className="text-[11px] text-emerald-900 leading-relaxed">
+              {portableTs > 0 && (
+                <span>
+                  {bi('මෙම ගොනුව සුරකින ලද වේලාව:', 'File exported at:')}{' '}
+                  <b>{new Date(portableTs).toLocaleString()}</b> ·{' '}
+                </span>
+              )}
+              {bi(
+                'ඔබ සිදු කරන සියලුම වෙනස්කම් මෙම උපාංගයේ ස්වයංක්‍රීයව සුරැකෙන අතර, අවසන් වූ පසු පහත බොත්තමෙන් නව Portable HTML ගොනුවක් ලෙස බාගත කර වෙනත් පරිගණකයකට හෝ දුරකථනයකට ගෙන යා හැක.',
+                'Your edits are automatically kept on this device. When finished, download a fresh Portable HTML file below to carry your updated data and passwords to another PC or phone.'
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleReloadPortableSnapshot()}
+              className="min-h-[40px] px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-900 text-[11px] font-semibold cursor-pointer"
+            >
+              🔄 {bi('ගොනුවේ මුල් දත්ත නැවත පූරණය කරන්න', 'Reload Original File Snapshot')}
+            </button>
+          </div>
+        )}
+
         <div className="flex flex-col sm:flex-row flex-wrap gap-2">
-          <button type="button" onClick={downloadBackup} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">📥 {bi('Backup බාගන්න (Export JSON)', 'Download Backup (JSON)')}</button>
-          <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
-            📤 {bi('Backup Restore කරන්න', 'Restore Backup')}
-            <input type="file" accept=".json" className="hidden" onChange={restoreBackup} />
-          </label>
           <button
             type="button"
             disabled={downloadingHtml}
-            onClick={() => void downloadStandaloneHtml()}
+            onClick={() => void handleDownloadPortableHtml(false)}
             className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
           >
-            🌐 {downloadingHtml ? bi('සකසමින් පවතී...', 'Preparing HTML...') : bi('තනි HTML ගොනුව Download කරන්න (index.html)', 'Download Standalone HTML (index.html)')}
+            📦 {downloadingHtml ? bi('සකසමින් පවතී...', 'Preparing HTML...') : bi('නව Portable HTML ගොනුවක් ලෙස සුරකින්න', 'Save Portable HTML (With All Data & Passwords)')}
           </button>
+          <button
+            type="button"
+            disabled={downloadingHtml}
+            onClick={() => void handleDownloadPortableHtml(true)}
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-slate-700 hover:bg-slate-800 disabled:opacity-60 text-white text-xs font-semibold cursor-pointer"
+          >
+            🌐 {bi('index.html ලෙස බාගන්න (Netlify / Web)', 'Download as index.html')}
+          </button>
+          <button type="button" onClick={downloadBackup} className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-[#1b4332] text-white text-xs font-semibold cursor-pointer">📥 {bi('JSON Backup බාගන්න', 'Download Backup (JSON)')}</button>
+          <label className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center px-4 py-2.5 rounded-lg bg-cyan-700 text-white text-xs font-semibold cursor-pointer">
+            📤 {bi('JSON Backup Restore කරන්න', 'Restore Backup (JSON)')}
+            <input type="file" accept=".json" className="hidden" onChange={restoreBackup} />
+          </label>
         </div>
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-slate-600 leading-relaxed">
           {bi(
-            '💡 මෙම index.html ගොනුව Notepad හෝ Node.js නොමැතිවම පරිගණකයෙන් කෙලින්ම විවෘත කිරීමට හෝ ෆෝල්ඩරයකට දමා Netlify Drop (app.netlify.com/drop) වෙත ඇද දැමීමෙන් වෙබ් අඩවියක් ලෙස පළ කිරීමට භාවිතා කළ හැක.',
-            '💡 Use this single index.html file directly in your browser or place it inside a folder and drag it onto Netlify Drop (app.netlify.com/drop) without Node.js or Notepad.'
+            '💡 මෙම Portable HTML ගොනුව තුළ සියලුම සාමාජික දත්ත, සේවා ඉතිහාස, ආයතනික සංස්ථා, සහ Admin / සාමාජික මුරපද සියල්ල අඩංගු වේ. වෙනත් පරිගණකයකින් හෝ ජංගම දුරකථනයකින් විවෘත කර, එම මුරපදයෙන්ම පිවිස, නතර කළ තැන සිට ඉදිරියට වැඩ කර නැවත අලුත් HTML ගොනුවක් ලෙස සුරැකිය හැක.',
+            '💡 This Portable HTML file contains all member records, service histories, cadre settings, and all Admin/Member passwords. Open it on any computer or mobile phone, sign in with the same password, continue working, and save a fresh HTML file anytime — even offline.'
           )}
         </p>
         <hr className="border-slate-200" />

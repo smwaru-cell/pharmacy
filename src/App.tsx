@@ -5,6 +5,7 @@ import {
   ClipboardList,
   Cloud,
   Database,
+  Download,
   Hospital,
   KeyRound,
   Languages,
@@ -62,6 +63,12 @@ import {
   subscribeFirebaseSync,
 } from './utils/firebaseSync';
 import { useLanguage } from './utils/i18n';
+import {
+  exportPortableHtmlFile,
+  isPortableMode,
+  safeStorageGet,
+  safeStorageSet,
+} from './utils/portableHtml';
 import { useFeedback } from './utils/uiFeedback';
 
 type AdminTabKey =
@@ -366,7 +373,7 @@ export default function App() {
 
   // --- Admin Password Change ---
   const handleChangeAdminPass = (cur: string, next: string, conf: string): boolean => {
-    const expected = db.adminPassword || localStorage.getItem(ADMIN_PASS_KEY) || '123';
+    const expected = db.adminPassword || safeStorageGet(ADMIN_PASS_KEY) || '123';
     if (cur !== expected) {
       notify(bi('වත්මන් මුරපදය වැරදිය!', 'Current password is incorrect!'), 'error');
       return false;
@@ -380,11 +387,26 @@ export default function App() {
       return false;
     }
     const ts = Date.now();
-    localStorage.setItem(ADMIN_PASS_KEY, next);
-    localStorage.setItem(ADMIN_PASS_TS_KEY, String(ts));
+    safeStorageSet(ADMIN_PASS_KEY, next);
+    safeStorageSet(ADMIN_PASS_TS_KEY, String(ts));
     void updateAndSaveDb({ ...db, adminPassword: next, adminPassUpdatedAt: ts });
     notify(bi('Admin මුරපදය සාර්ථකව වෙනස් කරන ලදී!', 'Admin password updated successfully!'), 'success');
     return true;
+  };
+
+  const portableActive = isPortableMode();
+  const handleQuickSavePortableHtml = async () => {
+    try {
+      const res = await exportPortableHtmlFile(db);
+      notify(
+        lang === 'si'
+          ? `නව Portable HTML ගොනුව (${res.filename}) සුරකින ලදී!`
+          : `Saved fresh Portable HTML file (${res.filename})!`,
+        'success'
+      );
+    } catch {
+      notify(bi('HTML ගොනුව සුරැකීමේ දෝෂයකි.', 'Failed to save Portable HTML file.'), 'error');
+    }
   };
 
   // --- Session Navigation ---
@@ -401,23 +423,27 @@ export default function App() {
     { key: 'backup', label: bi('Backup හා සැකසුම්', 'Backup & Settings'), icon: <Database className="w-3.5 h-3.5" />, show: isAdmin },
   ];
 
-  const cloudIndicator =
-    cloudStatus === 'connected' ? (
-      <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 whitespace-nowrap shrink-0">
-        <span className="w-2 h-2 rounded-full bg-emerald-400" />
-        {bi('Cloud Live', 'Cloud Live')}
-      </span>
-    ) : cloudStatus === 'checking' ? (
-      <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 whitespace-nowrap shrink-0">
-        <span className="w-2 h-2 rounded-full bg-amber-300" />
-        {bi('සම්බන්ධ වෙමින්...', 'Syncing...')}
-      </span>
-    ) : (
-      <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300 whitespace-nowrap shrink-0">
-        <span className="w-2 h-2 rounded-full bg-slate-400" />
-        {bi('Local Mode', 'Local Mode')}
-      </span>
-    );
+  const cloudIndicator = portableActive ? (
+    <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 whitespace-nowrap shrink-0">
+      <span className="w-2 h-2 rounded-full bg-amber-300" />
+      {bi('Portable HTML', 'Portable HTML')}
+    </span>
+  ) : cloudStatus === 'connected' ? (
+    <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 whitespace-nowrap shrink-0">
+      <span className="w-2 h-2 rounded-full bg-emerald-400" />
+      {bi('Cloud Live', 'Cloud Live')}
+    </span>
+  ) : cloudStatus === 'checking' ? (
+    <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium text-amber-300 whitespace-nowrap shrink-0">
+      <span className="w-2 h-2 rounded-full bg-amber-300" />
+      {bi('සම්බන්ධ වෙමින්...', 'Syncing...')}
+    </span>
+  ) : (
+    <span className="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium text-slate-300 whitespace-nowrap shrink-0">
+      <span className="w-2 h-2 rounded-full bg-slate-400" />
+      {bi('Local Mode', 'Local Mode')}
+    </span>
+  );
 
   return (
     <div className="min-h-screen flex flex-col bg-[#e8eeea] text-slate-900">
@@ -511,14 +537,27 @@ export default function App() {
                 <span className="hidden xl:inline text-xs text-emerald-200 font-semibold whitespace-nowrap">
                   🛡️ {bi('Admin මණ්ඩලය', 'Admin Board')}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setFirebaseModalOpen(true)}
-                  className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  <Cloud className="w-3.5 h-3.5" />
-                  <span>Cloud</span>
-                </button>
+                {portableActive && (
+                  <button
+                    type="button"
+                    onClick={() => void handleQuickSavePortableHtml()}
+                    className="min-h-[36px] inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                    title={bi('නව Portable HTML ගොනුවක් ලෙස සුරකින්න', 'Save updated Portable HTML file')}
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{bi('HTML සුරකින්න', 'Save HTML')}</span>
+                  </button>
+                )}
+                {!portableActive && (
+                  <button
+                    type="button"
+                    onClick={() => setFirebaseModalOpen(true)}
+                    className="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    <Cloud className="w-3.5 h-3.5" />
+                    <span>Cloud</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => setAdminPassModalOpen(true)}
@@ -909,17 +948,31 @@ export default function App() {
 
             {isAdmin && (
               <div className="pt-2 border-t border-slate-200 grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMoreOpen(false);
-                    setFirebaseModalOpen(true);
-                  }}
-                  className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold cursor-pointer"
-                >
-                  <Cloud className="w-4 h-4" />
-                  <span>{bi('Cloud සැකසුම්', 'Cloud Setup')}</span>
-                </button>
+                {portableActive ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMoreOpen(false);
+                      void handleQuickSavePortableHtml();
+                    }}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-bold cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    <span>{bi('HTML සුරකින්න', 'Save HTML')}</span>
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMoreOpen(false);
+                      setFirebaseModalOpen(true);
+                    }}
+                    className="min-h-[44px] inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-900 text-xs font-bold cursor-pointer"
+                  >
+                    <Cloud className="w-4 h-4" />
+                    <span>{bi('Cloud සැකසුම්', 'Cloud Setup')}</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

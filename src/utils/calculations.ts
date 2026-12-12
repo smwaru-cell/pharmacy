@@ -19,6 +19,7 @@ import {
   SystemDatabase,
 } from '../types';
 import { AppLang } from './i18n';
+import { safeStorageGet, safeStorageSet } from './portableHtml';
 
 export function getRankName(rankCode: string): string {
   const parts = rankCode.split('-');
@@ -429,16 +430,16 @@ export function checkCoupleProximity(
 export function normalizeDbData(raw: Partial<SystemDatabase>): SystemDatabase {
   const parsed = JSON.parse(JSON.stringify(raw || {})) as SystemDatabase;
 
-  const localPass = localStorage.getItem(ADMIN_PASS_KEY);
-  const localTs = Number(localStorage.getItem(ADMIN_PASS_TS_KEY) || 0);
+  const localPass = safeStorageGet(ADMIN_PASS_KEY);
+  const localTs = Number(safeStorageGet(ADMIN_PASS_TS_KEY) || 0);
   const cloudPass = parsed.adminPassword ? String(parsed.adminPassword) : '';
   const cloudTs = Number(parsed.adminPassUpdatedAt || 0);
 
   if (cloudPass && cloudTs >= localTs) {
     parsed.adminPassword = cloudPass;
     parsed.adminPassUpdatedAt = cloudTs;
-    localStorage.setItem(ADMIN_PASS_KEY, cloudPass);
-    localStorage.setItem(ADMIN_PASS_TS_KEY, String(cloudTs));
+    safeStorageSet(ADMIN_PASS_KEY, cloudPass);
+    safeStorageSet(ADMIN_PASS_TS_KEY, String(cloudTs));
   } else if (localPass) {
     parsed.adminPassword = localPass;
     parsed.adminPassUpdatedAt = localTs;
